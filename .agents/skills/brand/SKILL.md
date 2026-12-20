@@ -1,3 +1,8 @@
+---
+name: brand
+description: Use this skill for any UI work in the Accountable app, so screens, components, colors, typography and tone follow the brand.
+---
+
 # Brand
 
 ## Fonts

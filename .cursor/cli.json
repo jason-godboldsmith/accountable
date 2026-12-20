@@ -1,0 +1,6 @@
+  {
+    "permissions": {
+      "allow": ["Shell(uv)", "Shell(npm)"],
+      "deny": ["Read(.env*)"]
+    }
+  }

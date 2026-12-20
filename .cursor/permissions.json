@@ -1,0 +1,10 @@
+{
+    "autoRun": {
+      "allow_instructions": [
+        "Running uv and npm commands in this project is fine."
+      ],
+      "block_instructions": [
+        "Any command that reads or prints the .env file should go through approval first."
+      ]
+    }
+  }
