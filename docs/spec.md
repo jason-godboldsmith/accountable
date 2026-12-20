@@ -318,7 +318,9 @@ The design follows the `brand` skill: Instrument Sans and Instrument Serif for t
 
 ### 2.3 Screens
 
-**Dashboard**
+Mockup 1 (`mockup-1-dashboard.html` and its screenshot in `docs/mockups/`) is the chosen design for both the Dashboard and the Pipeline. The Pipeline screen follows mockup 2 (`mockup-2-pipeline.html`) as a second reference, because mockup 1 covers only the Dashboard. Mockup 3 (`mockup-3-dashboard-compact.html`) was not chosen.
+
+**Dashboard** — as in mockup 1:
 
 - **Greeting:** the weekday and date in small JetBrains Mono capitals, then "Good morning", "Good afternoon" or "Good evening" in Instrument Serif, about 40px.
 - **Two columns:** the figures and charts on the left; follow-ups and recent activity on the right, about 400px wide.
@@ -340,7 +342,7 @@ The design follows the `brand` skill: Instrument Sans and Instrument Serif for t
   - Each row has a checkbox, the description and the deal (and contact, if linked) as a link. Rows alternate a faint tint. Ticking a follow-up marks it done, and it leaves the list.
 - **Recent activity:** each row has a round icon for the type, the description or "Moved from X to Y", then the record as a link and the date and time. Stage changes have a Sea Green tinted icon.
 
-**Pipeline**
+**Pipeline** — as in mockup 2 (mockup 1's layout applies to the dashboard only):
 
 - **Header row:** the title, a chip with the number of open deals, a search box and the New deal button.
 - **Search:** filters the cards by deal name, organization or contact as you type. The totals still count every deal, and a line under the summary says so: "Showing 5 of 50 deals. Totals include all of them."

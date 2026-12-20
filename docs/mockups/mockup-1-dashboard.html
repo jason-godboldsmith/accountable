@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable mockup 1 — Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<style>
+:root{
+  --page:#F0F4F5; --panel:#FFFFFF; --ink:#073B4C; --muted:#4F6D77;
+  --sea:#06D6A0; --sea-text:#05775A; --marigold:#FFC145; --marigold-text:#8A5D00;
+  --coral:#F78C6B; --coral-text:#B44A2A; --cerulean:#118AB2; --cerulean-text:#0B6E8F;
+  --rasp:#EF476F; --rasp-text:#C42850; --mist:#CDD8DB;
+  --sidebar:#073B4C; --mist-mist:#0F4A5C;
+  --r:8px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Instrument Sans",system-ui,sans-serif;background:var(--page);color:var(--ink);font-size:14px;-webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+h1,h2,h3{margin:0;font-weight:600}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* shell */
+.shell{display:grid;grid-template-columns:84px 1fr;min-height:100vh}
+.sidebar{background:var(--sidebar);color:#CDD8DB;display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px}
+.logo{width:40px;height:40px;background:var(--sea);color:var(--ink);font-weight:700;font-size:20px;display:grid;place-items:center;border-radius:6px;margin-bottom:18px}
+.nav-item{width:64px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;border-radius:6px;font-size:11px;color:#CDD8DB}
+.nav-item svg{width:20px;height:20px}
+.nav-item.active{background:var(--sea);color:var(--ink);border-radius:6px}
+.nav-item:not(.active):hover{background:#0F4A5C;color:#fff}
+
+.content{padding:24px 32px 40px;max-width:1440px}
+.page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.page-head h1{font-size:22px}
+.head-actions{display:flex;gap:8px;align-items:center}
+.btn{background:var(--sea);color:var(--ink);font-weight:600;font-size:13px;padding:8px 14px;border-radius:var(--r)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #DCE5E7}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:var(--r);padding:8px 12px;min-width:240px;color:var(--muted);font-size:13px}
+.search svg{width:16px;height:16px}
+
+/* dashboard */
+.greet .dow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.greet .hello{font-family:"Instrument Serif",serif;font-size:40px;line-height:1.1;margin-top:4px}
+.dash-grid{display:grid;grid-template-columns:1fr 400px;gap:20px;margin-top:22px}
+.group + .group{margin-top:24px}
+.group-title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.group-title .right{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:#fff;border-radius:var(--r);padding:3px;gap:2px}
+.seg button{font-size:12px;padding:5px 10px;border-radius:6px;color:var(--muted)}
+.seg button.on{background:var(--sea);color:var(--ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:#fff;border-radius:12px;padding:16px}
+.tile .label{font-size:12px;color:var(--muted)}
+.tile .value{font-family:"JetBrains Mono",monospace;font-size:30px;margin-top:6px}
+.tile .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.panel{background:#fff;border-radius:12px;padding:16px 18px}
+.panel h2{font-size:16px;margin-bottom:14px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.funnel .row{display:grid;grid-template-columns:170px 1fr 130px;gap:14px;align-items:center;padding:8px 0}
+.funnel .name{font-size:13px}
+.funnel .name .meta{font-size:12px;color:var(--muted)}
+.funnel .track{background:#EEF2F3;border-radius:6px;height:22px;position:relative}
+.funnel .fill{position:absolute;inset:0 auto 0 0;border-radius:6px}
+.funnel .right{font-family:"JetBrains Mono",monospace;font-size:13px;text-align:right}
+.funnel .right .exp{font-size:12px;color:var(--muted)}
+.side-right{display:flex;flex-direction:column;gap:20px}
+.follow .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed #DCE5E7}
+.follow .row:first-of-type{border-top:0}
+.follow .desc{flex:1;font-size:13px}
+.follow .rel{font-size:12px;color:var(--muted)}
+.follow .chip{font-family:"JetBrains Mono",monospace;font-size:11px;padding:2px 8px;border-radius:999px}
+.chip.overdue{background:#FBE3E9;color:var(--rasp-text)}
+.chip.today{background:var(--sea);color:var(--ink)}
+.chip.soon{background:#EAF1F2;color:var(--muted)}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--sea)}
+.activity .row{display:flex;gap:10px;padding:9px 0;border-top:1px dashed #DCE5E7;align-items:flex-start}
+.activity .row:first-of-type{border-top:0}
+.activity .ico{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none}
+.activity .ico.move{background:#D9F5EC;color:var(--sea-text)}
+.activity .body{flex:1;font-size:13px}
+.activity .body .rec{color:var(--sea-text);font-weight:600}
+.activity .time{font-size:12px;color:var(--muted);white-space:nowrap}
+.alert{color:var(--rasp-text)}
+.muted{color:var(--muted)}
+.empty{font-size:13px;color:var(--muted);padding:10px 0}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="logo">A</div>
+    <div class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/></svg>Pipeline</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/></svg>Deals</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="8" r="3"/><path d="M3 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>Contacts</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M3 11h18"/></svg>Orgs</div>
+  </aside>
+  <main class="content">
+    <div class="page-head">
+      <div>
+        <div class="dow">Thursday 20 November 2026</div>
+        <div class="hello">Good afternoon</div>
+      </div>
+      <div class="head-actions">
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></div>
+        <button class="btn">+ New deal</button>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div>
+        <div class="group">
+          <div class="group-title">Won <span class="right">
+            <div class="seg">
+              <button class="on">Quarter to date</button>
+              <button>Year to date</button>
+              <button>Last quarter</button>
+              <button>Last year</button>
+            </div>
+          </span></div>
+          <div class="tiles">
+            <div class="tile">
+              <div class="label">Revenue won</div>
+              <div class="value">£291,500</div>
+              <div class="sub">19 Oct – 20 Nov 2026</div>
+            </div>
+            <div class="tile">
+              <div class="label">Deals won</div>
+              <div class="value">11</div>
+              <div class="sub">9 lost in the period</div>
+            </div>
+            <div class="tile">
+              <div class="label">Win rate</div>
+              <div class="value">69%</div>
+              <div class="sub">11 won, 5 lost</div>
+            </div>
+          </div>
+          <div class="split">
+            <div class="panel">
+              <h2>Revenue won</h2>
+              <svg width="100%" height="150" viewBox="0 0 420 150" preserveAspectRatio="none">
+                <line x1="0" y1="140" x2="420" y2="140" stroke="#E4EBED"/>
+                <line x1="0" y1="100" x2="420" y2="100" stroke="#EEF2F3"/>
+                <line x1="0" y1="60" x2="420" y2="60" stroke="#EEF2F3"/>
+                <line x1="0" y1="20" x2="420" y2="20" stroke="#EEF2F3"/>
+                <polygon points="0,140 40,132 90,120 130,105 180,98 230,80 280,70 330,55 380,40 420,28 420,140" fill="#06D6A0" opacity="0.18"/>
+                <polyline points="0,132 40,124 90,114 130,98 180,92 230,74 280,64 330,48 380,34 420,24" fill="none" stroke="#05775A" stroke-width="2.5"/>
+                <circle cx="420" cy="24" r="3.5" fill="#05775A"/>
+              </svg>
+              <div class="muted" style="font-size:12px;margin-top:6px;font-family:'JetBrains Mono',monospace">£0  £50k  £100k  £150k  £200k</div>
+            </div>
+            <div class="panel">
+              <h2>Deals won</h2>
+              <svg width="100%" height="150" viewBox="0 0 420 150" preserveAspectRatio="none">
+                <line x1="0" y1="140" x2="420" y2="140" stroke="#E4EBED"/>
+                <rect x="18" y="96" width="34" height="44" rx="3" fill="#073B4C"/>
+                <rect x="70" y="72" width="34" height="68" rx="3" fill="#073B4C"/>
+                <rect x="122" y="108" width="34" height="32" rx="3" fill="#073B4C"/>
+                <rect x="174" y="60" width="34" height="80" rx="3" fill="#073B4C"/>
+                <rect x="226" y="84" width="34" height="56" rx="3" fill="#073B4C"/>
+                <rect x="278" y="48" width="34" height="92" rx="3" fill="#073B4C"/>
+                <rect x="330" y="76" width="34" height="64" rx="3" fill="#073B4C"/>
+              </svg>
+              <div class="muted" style="font-size:12px;margin-top:6px;font-family:'JetBrains Mono',monospace">Weeks</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">Open today <span class="right muted" style="text-transform:none;letter-spacing:0;font-size:12px">4 deals running late</span></div>
+          <div class="tiles">
+            <div class="tile">
+              <div class="label">Open pipeline</div>
+              <div class="value">£1,346,500</div>
+              <div class="sub">39 open deals</div>
+            </div>
+            <div class="tile">
+              <div class="label">Expected revenue</div>
+              <div class="value">£470,300</div>
+              <div class="sub">value × probability of close</div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:12px">
+            <h2>Pipeline by stage</h2>
+            <div class="funnel">
+              <div class="row">
+                <div class="name">New<div class="meta">14 deals · 10%</div></div>
+                <div class="track"><div class="fill" style="width:100%;background:#06D6A0"></div></div>
+                <div class="right">£432,000<div class="exp">expected £43,200</div></div>
+              </div>
+              <div class="row">
+                <div class="name">Qualified<div class="meta">11 deals · 25%</div></div>
+                <div class="track"><div class="fill" style="width:81%;background:#FFC145"></div></div>
+                <div class="right">£352,000<div class="exp">expected £88,000</div></div>
+              </div>
+              <div class="row">
+                <div class="name">Proposal<div class="meta">8 deals · 50%</div></div>
+                <div class="track"><div class="fill" style="width:79%;background:#F78C6B"></div></div>
+                <div class="right">£339,500<div class="exp">expected £169,750</div></div>
+              </div>
+              <div class="row">
+                <div class="name">Negotiation<div class="meta">6 deals · 75%</div></div>
+                <div class="track"><div class="fill" style="width:52%;background:#118AB2"></div></div>
+                <div class="right">£223,000<div class="exp">expected £167,250</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-right">
+        <div class="panel follow">
+          <h2>Follow-ups <span class="muted mono" style="font-size:12px;font-weight:400">[This week]</span></h2>
+          <div class="group-title" style="margin:8px 0 0">Overdue</div>
+          <div class="row">
+            <input type="checkbox" aria-label="Mark done">
+            <div class="desc">Send the quote to Kiln Monitoring<div class="rel">on deal: Kiln monitoring</div></div>
+            <span class="chip overdue">6 days</span>
+          </div>
+          <div class="row">
+            <input type="checkbox" aria-label="Mark done">
+            <div class="desc">Call the Harrowdown team<div class="rel">on deal: Harrowdown fit-out</div></div>
+            <span class="chip overdue">2 days</span>
+          </div>
+          <div class="group-title" style="margin:14px 0 0">Due by Sunday</div>
+          <div class="row">
+            <input type="checkbox" aria-label="Mark done">
+            <div class="desc">Confirm start date<div class="rel">on contact: Priya Nair</div></div>
+            <span class="chip today">Today</span>
+          </div>
+          <div class="row">
+            <input type="checkbox" aria-label="Mark done">
+            <div class="desc">Update the budget<div class="rel">on deal: Ridley refit</div></div>
+            <span class="chip soon">Sun 22 Nov</span>
+          </div>
+          <div class="empty">No more follow-ups this week.</div>
+        </div>
+
+        <div class="panel">
+          <h2>Recent activity</h2>
+          <div class="activity">
+            <div class="row">
+              <div class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+              <div class="body">Left a note with the next steps<div class="rec">on deal: Kiln monitoring</div><div class="time">20 Nov, 14:32</div></div>
+            </div>
+            <div class="row">
+              <div class="ico move"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+              <div class="body">Moved from Proposal to Negotiation<div class="rec">on deal: Harrowdown fit-out</div><div class="time">20 Nov, 11:05</div></div>
+            </div>
+            <div class="row">
+              <div class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3"/><rect x="2" y="9" width="20" height="14" rx="2"/><path d="M16 6l-4-4-4 4"/></svg></div>
+              <div class="body">Made the call about the extension<div class="rec">on contact: Priya Nair</div><div class="time">19 Nov, 16:40</div></div>
+            </div>
+            <div class="row">
+              <div class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 6 10-6"/></svg></div>
+              <div class="body">Sent the revised quotation<div class="rec">on deal: Ridley refit</div><div class="time">18 Nov, 10:12</div></div>
+            </div>
+            <div class="row">
+              <div class="ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 8l10 6 10-6"/></svg></div>
+              <div class="body">Moved from Negotiation to Won<div class="rec">on deal: Acme renewal</div><div class="time">17 Nov, 15:48</div></div>
+            </div>
+            <div class="empty">Showing 5 of 128 recent entries.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
