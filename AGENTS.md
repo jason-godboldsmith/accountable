@@ -8,8 +8,9 @@ Read in this order:
 
 1. `docs/spec.md`: what Accountable is and what it does today. This is the first thing to read, and the reference for any change.
 2. The current change's folder: `docs/changes/<branch name>/`. Each change keeps its own `intent.md` (what that change is for) and `plan.md` (the order of work). Only the current change's folder gets read; other change folders are history.
-3. `docs/TECH_STACK.md`: the stack.
-4. `docs/STATUS.md`: what's done so far, and how to run the app.
+3. `docs/STANDARDS.md`: the standards the product is held to.
+4. `docs/TECH_STACK.md`: the stack.
+5. `docs/STATUS.md`: what's done so far, and how to run the app.
 
 Update `docs/STATUS.md` when you finish a piece of work.
 
