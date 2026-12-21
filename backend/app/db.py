@@ -1,0 +1,72 @@
+"""SQLite connection and schema creation for Accountable."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import Engine
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_DB_PATH = ROOT / "data" / "accountable.db"
+
+
+def database_url() -> str:
+    """Return the SQLite URL, honouring ACCOUNTABLE_DB for tests and seeding.
+
+    ACCOUNTABLE_DB may be a filesystem path or a full SQLAlchemy URL.
+    """
+    value = os.environ.get("ACCOUNTABLE_DB")
+    if not value:
+        return f"sqlite:///{DEFAULT_DB_PATH}"
+    if value.startswith("sqlite"):
+        return value
+    return f"sqlite:///{value}"
+
+
+def make_engine(url: str | None = None) -> Engine:
+    engine = create_engine(url or database_url(), future=True)
+
+    @event.listens_for(engine, "connect")
+    def _sqlite_foreign_keys(dbapi_connection, _record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+    return engine
+
+
+engine = make_engine()
+
+
+def create_schema(engine_: Engine | None = None) -> None:
+    """Create every table if it is missing. There is no migration tool."""
+    from . import models
+
+    target = engine_ or engine
+    Path(str(target.url.database)).parent.mkdir(parents=True, exist_ok=True)
+    models.metadata.create_all(target)
+
+
+class Row(dict):
+    """A mutable database row with attribute access (row.id, row["id"])."""
+
+    def __getattr__(self, name):
+        try:
+            return self[name]
+        except KeyError as error:
+            raise AttributeError(name) from error
+
+
+def list_rows(session, statement) -> list[Row]:
+    """Fetch many rows from a Core query as mutable Row objects."""
+    return [Row(row) for row in session.execute(statement).mappings().all()]
+
+
+def get_row(session, table, record_id) -> Row | None:
+    """Fetch one row from a Core table by primary key, or None."""
+    from sqlalchemy import select
+
+    row = session.execute(select(table).where(table.c.id == record_id)).mappings().first()
+    return Row(row) if row is not None else None

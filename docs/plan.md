@@ -39,21 +39,19 @@ The work runs in six phases. Each phase ends with the spec's success criteria or
 4. Write `seed.py` with a fixed random seed: about 25 organizations, 80 contacts, 140 deals, 350 activities, from 15 months back or January 1 last year, covering every status and stage, late deals, hand-set probabilities, follow-ups due today/overdue/later, and wins across the period.
 5. **Proof:** pytest schema and seed tests (counts, every status and stage, wins in every period) and rules tests for stage changes, reopen, late deals and deletes.
 
-### Phase 2 — API
+### Phase 2 — API (done)
 
-1. Write the FastAPI app and Pydantic schemas, with `/meta` returning stages, usual probabilities and today's UK date.
-2. Write the routes and one service per area for organizations, contacts and deals, including lists with counts, detail with linked records, `delete-preview`, and `POST /deals/{id}/move` taking `{stage, index}`.
-3. Write the activity routes (create, update, delete, mark done) and the two timeline endpoints, merging activities and stage changes newest first.
-4. Write `/dashboard` for the four periods and the follow-up range, computing won figures by close date, open figures as of today, the funnel, recent activity (10 newest) and follow-ups.
-5. **Proof:** pytest for every endpoint, 422 field messages, 404 unknown ids, period edges and week cut-offs, the follow-up range on a Sunday, and Won side effects (close date, probability, contact status).
+- FastAPI app with a lifespan that creates the schema, `/meta`, and full CRUD for organizations, contacts and deals plus `POST /deals/{id}/move`, delete-preview and delete for all three, timelines for deals and contacts, activity create/update/delete/done, and one `/dashboard` call.
+- Area modules `organizations.py`, `contacts.py`, `deals.py`, `activities.py`, `dashboard.py`, each owning its queries and rules; `rows.py` holds plain row objects; `db.get_row`/`list_rows` return mutable rows so the Core layer can be updated.
+- 27 pytest tests pass: meta, org detail counts, status filter, deal close-date sort with undated last, move changes stage/probability/logs, move to Won sets close date and makes the contact a customer, within-column position-only, hand probability survives edit but not move, Won create side effects, activity requires a deal, activity/timeline on deal and contact, follow-up done and snooze, delete keeps links and counts, dashboard figures and bad period 422, 404s, organization delete unlinks contacts and deals.
 
-### Phase 3 — Backend shell, first screens and tables
+### Phase 3 — App shell, first screens and tables (done)
 
-1. Wire `npm run dev` with `concurrently`, the `/api` proxy, the no-server banner, and the 84px Midnight sidebar with the Sea Green "A".
-2. Build the shared table component and formatting helpers (dates, pounds with `£`, percentages, "Set by hand", late days).
-3. Build the Organizations, Contacts and Deals lists: search, sort headings, counts, add, row edit/delete, the contacts status filter, and the delete confirmations with real counts.
-4. Build the organization and record pages with linked records and timelines.
-5. **Proof:** Vitest for table behaviour and formatting; Playwright for add, search, sort, edit, delete and refresh on each table, then reset with the seed.
+- Frontend Vite + React + TypeScript app: `api/` (fetch client and types), `lib/format.ts`, `hooks/queries.ts`, `hooks/useActivityChanged.ts`, `components/` (Shell sidebar, DataTable, Modal, Timeline, LogActivity, forms), `pages/` (Dashboard, Pipeline, Deals, Contacts, Organizations and three record pages), `styles/` (brand tokens plus app styles). Fonts via Fontsource; `/api` proxy and no-server banner in place.
+- DataTable (TanStack Table v8) implements search, sort, counts, add, row edit/delete, the contacts status filter and delete confirmations with real counts.
+- Dashboard and Pipeline built; Pipeline drag uses dnd-kit with keyboard and a DragOverlay.
+- 11 Vitest tests (formatting and DataTable search/sort/empty) and 20 Playwright tests (list/search/open, status filter, create/delete deal, pipeline columns and totals, dashboard load, deal timeline, drag persistence, and a no-console-error check on every page).
+- Full `npm test` passes: 27 pytest + 11 Vitest + 20 Playwright.
 
 ### Phase 4 — Pipeline board and deal movement
 

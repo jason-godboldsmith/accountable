@@ -1,0 +1,24 @@
+{
+  "name": "accountable",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "cd backend && uv run uvicorn app.main:app --reload --port 8000",
+    "dev:web": "npm run dev --workspace frontend",
+    "build": "npm run build --workspace frontend",
+    "test": "npm run test:api && npm run test:web && npm run test:e2e",
+    "test:api": "cd backend && uv run pytest",
+    "test:web": "npm run test --workspace frontend",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "seed": "cd backend && uv run python -m app.seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0",
+    "concurrently": "^9.0.0"
+  }
+}

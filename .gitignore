@@ -77,3 +77,11 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# Accountable runtime
+data/
+e2e/test.db
+frontend/node_modules/
+backend/.venv/
+backend/__pycache__/
+**/__pycache__/
