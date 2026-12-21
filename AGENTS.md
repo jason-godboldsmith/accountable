@@ -4,8 +4,17 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/intent.md`: what we're building
-- `docs/TECH_STACK.md`: the stack
-- `docs/STATUS.md`: what's done so far
+Read in this order:
 
-Update `docs/STATUS.md` when you finish a piece of work
+1. `docs/spec.md`: what Accountable is and what it does today. This is the first thing to read, and the reference for any change.
+2. The current change's folder: `docs/changes/<branch name>/`. Each change keeps its own `intent.md` (what that change is for) and `plan.md` (the order of work). Only the current change's folder gets read; other change folders are history.
+3. `docs/TECH_STACK.md`: the stack.
+4. `docs/STATUS.md`: what's done so far, and how to run the app.
+
+Update `docs/STATUS.md` when you finish a piece of work.
+
+## Rules for changes
+
+- Every change gets its own folder `docs/changes/<branch name>/` containing an `intent.md` and a `plan.md`. The branch name is the folder name.
+- When working a change, read only that change's folder plus `docs/spec.md`. Do not read other change folders; they are the record of past work, not context for the current one.
+- `docs/spec.md` describes the whole product as it stands. It is the authority for what the product does. A change's `intent.md` describes what that change should add or alter; if it and `docs/spec.md` disagree, the change must be reconciled with `docs/spec.md` rather than the other way round.

@@ -8,7 +8,9 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
+- **Matches spec.md:** the change does what that document says, with nothing missing and nothing extra.
+
+Any code that `docs/spec.md` does not describe is a finding: report it under Bugs or Matches spec.md, whichever fits, and say what the spec leaves out. Unexplained behavior is the thing to catch, not to assume away.
 
 ## Important
 

@@ -1,6 +1,6 @@
 # Plan: the Accountable MVP
 
-This plan turns `docs/intent.md` and `docs/spec.md` into an order of work. It follows the spec's phases and uses its 13 concerns. It writes no code. If the spec and this plan disagree, the spec wins.
+This plan turns `intent.md` (in this folder) and `docs/spec.md` into an order of work. It follows the spec's phases and uses its 13 concerns. It writes no code. If the spec and this plan disagree, the spec wins.
 
 ## 1. Files that change
 
