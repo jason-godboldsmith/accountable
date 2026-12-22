@@ -178,27 +178,41 @@ function Chart({ data, type }: { data: { label: string; value: number }[]; type:
       <ResponsiveContainer width="100%" height={160}>
         {type === "line" ? (
           <LineChart data={data}>
-            <CartesianGrid stroke="#e4ebed" vertical={false} />
-            <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#4f6d77" }} minTickGap={20} />
+            <CartesianGrid stroke="var(--line)" vertical={false} />
+            <XAxis
+              dataKey="label"
+              tick={{ fontSize: 10, fill: "var(--ink-muted)" }}
+              minTickGap={20}
+            />
             <YAxis
-              tick={{ fontSize: 10, fill: "#4f6d77" }}
+              tick={{ fontSize: 10, fill: "var(--ink-muted)" }}
               tickFormatter={(v) => moneyShort(v)}
               width={48}
             />
             <Tooltip formatter={(value) => money(Number(value))} />
-            <Line type="monotone" dataKey="value" stroke="#05775a" strokeWidth={2.5} dot={false} />
+            <Line
+              type="monotone"
+              dataKey="value"
+              stroke="var(--sea-green-text)"
+              strokeWidth={2.5}
+              dot={false}
+            />
           </LineChart>
         ) : (
           <BarChart data={data}>
-            <CartesianGrid stroke="#e4ebed" vertical={false} />
-            <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#4f6d77" }} minTickGap={20} />
+            <CartesianGrid stroke="var(--line)" vertical={false} />
+            <XAxis
+              dataKey="label"
+              tick={{ fontSize: 10, fill: "var(--ink-muted)" }}
+              minTickGap={20}
+            />
             <YAxis
-              tick={{ fontSize: 10, fill: "#4f6d77" }}
+              tick={{ fontSize: 10, fill: "var(--ink-muted)" }}
               tickFormatter={(v) => moneyShort(v)}
               width={48}
             />
             <Tooltip formatter={(value) => money(Number(value))} />
-            <Bar dataKey="value" fill="#073b4c" radius={3} />
+            <Bar dataKey="value" fill="var(--ink)" radius={3} />
           </BarChart>
         )}
       </ResponsiveContainer>

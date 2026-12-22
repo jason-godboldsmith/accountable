@@ -18,12 +18,38 @@
   --tint: #eef2f3;
   --sidebar: #073b4c;
   --sidebar-hover: #0f4a5c;
+  --banner-bg: #fbe3e9;
   --radius: 8px;
   --panel-radius: 12px;
   font-family: "Instrument Sans", system-ui, sans-serif;
   color: var(--ink);
   background-color: var(--page);
   font-size: 14px;
+}
+
+[data-theme="dark"] {
+  --page: #04232e;
+  --panel: #000000;
+  --ink: #cdd8db;
+  --muted: #8fa5ad;
+  --sea: #06d6a0;
+  --sea-text: #5ee9bf;
+  --marigold: #ffc145;
+  --marigold-text: #ffd07a;
+  --coral: #f78c6b;
+  --coral-text: #f9a88e;
+  --cerulean: #118ab2;
+  --cerulean-text: #4fb3d4;
+  --rasp: #ef476f;
+  --rasp-text: #f07a9a;
+  --mist: #1a3a45;
+  --line: #1a3a45;
+  --tint: #0a2d3a;
+  --sidebar: #073b4c;
+  --sidebar-hover: #0f4a5c;
+  --banner-bg: #3a1a24;
+  color: var(--ink);
+  background-color: var(--page);
 }
 
 * {

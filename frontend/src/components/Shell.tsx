@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { LayoutDashboard, Kanban, CircleDollarSign, Users, Building2 } from "lucide-react";
+import {
+  LayoutDashboard,
+  Kanban,
+  CircleDollarSign,
+  Users,
+  Building2,
+  Moon,
+  Sun,
+} from "lucide-react";
+import { applyTheme, getInitialTheme, setTheme, toggleTheme, type Theme } from "../lib/theme";
 
 const links = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -13,6 +22,11 @@ const links = [
 export default function Shell() {
   const location = useLocation();
   const [offline, setOffline] = useState(false);
+  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   useEffect(() => {
     const check = async () => {
@@ -33,6 +47,12 @@ export default function Shell() {
       ? location.pathname === "/dashboard"
       : location.pathname.startsWith(link.to)
   );
+
+  function handleToggle() {
+    const next = toggleTheme(theme);
+    setTheme(next);
+    setThemeState(next);
+  }
 
   return (
     <div className="shell">
@@ -58,6 +78,15 @@ export default function Shell() {
             );
           })}
         </nav>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={handleToggle}
+          aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+          title={theme === "light" ? "Dark mode" : "Light mode"}
+        >
+          {theme === "light" ? <Moon aria-hidden="true" /> : <Sun aria-hidden="true" />}
+        </button>
       </aside>
       <div className="content">
         {offline && (
