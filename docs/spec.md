@@ -11,7 +11,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 ### 1.1 Who and where
 
 - **User:** one salesperson, using the app on their own computer every day. The rest of the sales team joins later.
-- **Screens:** laptop and desktop, light mode only. Designed for a wide screen (about 1440px) and usable down to about 1280px.
+- **Screens:** laptop and desktop, light mode by default with a user-toggleable dark mode that is remembered across sessions. Designed for a wide screen (about 1440px) and usable down to about 1280px.
 - **Runs locally:** one documented command, no internet needed, no sign-in. Data lives in a local SQLite file.
 - **Saving:** every change saves as it is made, with no Save-all button. Changes survive a refresh and a restart.
 - **Reset:** one documented command reseeds the sample data, and recreates the database if the file is missing. Starting the app does the same when the database is missing.
@@ -201,7 +201,7 @@ Contacts also have a status filter: All, Lead, Qualified or Customer, each with 
 
 ## 3. Design
 
-The design follows the `brand` skill: Instrument Sans and Instrument Serif for text, JetBrains Mono for numbers and identifiers, and the brand colours. It works offline.
+The design follows the `brand` skill: Instrument Sans and Instrument Serif for text, JetBrains Mono for numbers and identifiers, and the brand colours. Light and dark modes are both supported; light is the default. It works offline.
 
 ### 3.1 Brand applied
 
@@ -232,6 +232,8 @@ The design follows the `brand` skill: Instrument Sans and Instrument Serif for t
 | `raspberry` | `#EF476F` | Alerts: Late, Overdue |
 | `raspberry-text` | `#C42850` | Alert text, and the fill of Delete buttons behind white text |
 | `sea-mist` | `#CDD8DB`, Midnight text | Lost stage, Lead status, quiet fills |
+
+**Dark mode.** The same tokens are redefined for dark mode, with light mode unchanged apart from the toggle. Surfaces and ink follow the brand: page background `#04232E`, panels and cards black, and text in Sea Mist `#CDD8DB`. Accent fills (Sea Green, Marigold, Coral, Cerulean, Raspberry, Sea Mist) keep their light values; their text variants are lightened so small text meets contrast on dark surfaces. The sidebar keeps its Midnight fill in both modes. Charts, dialogs and messages use the same tokens and follow the mode. Colors stay as tokens in one place, with no scattered overrides. The choice is toggled from a control available on every page and remembered across sessions.
 
 **Stage colors.** The four open stages follow the brand's order for things side by side; Raspberry is kept for alerts and is never a stage color.
 
@@ -277,7 +279,7 @@ The design follows the `brand` skill: Instrument Sans and Instrument Serif for t
 
 **Fonts offline.** The brand names Google Fonts, but the app must work with no internet, so the same three fonts are installed as npm packages (Fontsource) and served with the app.
 
-**Contrast for small text.** Sea Green and Marigold carry Midnight text as given and are darkened to `sea-green-text` / `marigold-text` when used as text or links. Cerulean and Raspberry are used for fills behind 16px bold white text or larger, with darker shades (`cerulean-text` / `raspberry-text`) for text and small buttons, so small text meets contrast.
+**Contrast for small text.** Sea Green and Marigold carry Midnight text as given and are darkened to `sea-green-text` / `marigold-text` when used as text or links. Cerulean and Raspberry are used for fills behind 16px bold white text or larger, with darker shades (`cerulean-text` / `raspberry-text`) for text and small buttons, so small text meets contrast. In dark mode the same rule applies with lightened text variants on dark surfaces.
 
 ### 3.2 App shell and screens
 
@@ -461,4 +463,4 @@ Beyond the original scope, these were considered and left out:
 - Editing the stages' usual probabilities.
 - A timeline for organizations.
 - A database migration tool. That comes with Supabase.
-- Sign-in, user accounts or several users; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than pound sterling; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+- Sign-in, user accounts or several users; a layout for phones; AI features; email, calendar or phone integrations; currencies other than pound sterling; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
