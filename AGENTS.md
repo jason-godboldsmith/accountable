@@ -25,4 +25,5 @@ Update `docs/STATUS.md` when you finish a piece of work.
 - `npm run check` — Prettier + ESLint (frontend), ruff format + ruff check (backend), cyclomatic complexity ≤ 15 (ESLint `complexity`, ruff `C901`), tsc (frontend) + ty (backend), gitleaks (allowing the git-ignored `.env`), and the full test suite including end-to-end tests. Fails if any of them fails.
 - `npm run check:quick` — the same checks without the end-to-end tests.
 - `npm run format` — fixes formatting (Prettier `--write` + ruff format).
+- At Deploy, follow `docs/IMPROVE.md`: after the review fixes and before the merge, improve the harness.
 
