@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { api } from "../api/client";
 import type { TimelineEntry, Activity } from "../api/types";
 import { dateTime } from "../lib/format";
@@ -7,11 +7,21 @@ import { Modal } from "./Modal";
 import { ActivityForm } from "./forms/ActivityForm";
 
 const STAGE_LABELS: Record<string, string> = {
-  new: "New", qualified: "Qualified", proposal: "Proposal",
-  negotiation: "Negotiation", won: "Won", lost: "Lost",
+  new: "New",
+  qualified: "Qualified",
+  proposal: "Proposal",
+  negotiation: "Negotiation",
+  won: "Won",
+  lost: "Lost",
 };
 
-export function Timeline({ entries, onChange }: { entries: TimelineEntry[]; onChange?: () => void }) {
+export function Timeline({
+  entries,
+  onChange,
+}: {
+  entries: TimelineEntry[];
+  onChange?: () => void;
+}) {
   if (entries.length === 0) {
     return <p className="empty">No activity yet. Log the first one above.</p>;
   }
@@ -46,7 +56,9 @@ export function Timeline({ entries, onChange }: { entries: TimelineEntry[]; onCh
         if (!change) return null;
         return (
           <li key={`change-${change.id}`} className="timeline-item">
-            <span className="timeline-icon move" aria-hidden="true">→</span>
+            <span className="timeline-icon move" aria-hidden="true">
+              →
+            </span>
             <div className="timeline-body">
               <p className="timeline-desc">
                 Moved from {STAGE_LABELS[change.from_stage] ?? change.from_stage} to{" "}
@@ -79,8 +91,18 @@ function ActivityMenu({ activity, onChange }: { activity: Activity; onChange?: (
       </button>
       {open && (
         <div className="menu" role="menu">
-          <button role="menuitem" onClick={() => { setEditing(true); setOpen(false); }}>Edit</button>
-          <button role="menuitem" className="danger" onClick={remove}>Delete</button>
+          <button
+            role="menuitem"
+            onClick={() => {
+              setEditing(true);
+              setOpen(false);
+            }}
+          >
+            Edit
+          </button>
+          <button role="menuitem" className="danger" onClick={remove}>
+            Delete
+          </button>
         </div>
       )}
       {editing && (

@@ -5,11 +5,13 @@ import { useActivityChanged } from "../../hooks/useActivityChanged";
 import { Timeline } from "../../components/Timeline";
 import { Modal } from "../../components/Modal";
 import { ContactForm } from "../../components/forms/ContactForm";
-import { money, dateLong } from "../../lib/format";
+import type { ContactFormValues } from "../../components/forms/ContactForm";
 import type { ContactStatus } from "../../api/types";
 
 const STATUS_LABELS: Record<ContactStatus, string> = {
-  lead: "Lead", qualified: "Qualified", customer: "Customer",
+  lead: "Lead",
+  qualified: "Qualified",
+  customer: "Customer",
 };
 
 export default function ContactPage() {
@@ -32,7 +34,9 @@ export default function ContactPage() {
   if (contactQuery.isLoading) return <p className="page-loading">Loading…</p>;
   if (!contact) return <p className="empty">Contact not found.</p>;
 
-  const organization = (organizationsQuery.data ?? []).find((org) => org.id === contact.organization_id);
+  const organization = (organizationsQuery.data ?? []).find(
+    (org) => org.id === contact.organization_id
+  );
   const mainDeals = (dealsQuery.data ?? []).filter((deal) => deal.main_contact_id === contact.id);
 
   async function remove() {
@@ -40,7 +44,7 @@ export default function ContactPage() {
     navigate("/contacts");
   }
 
-  async function submit(values: any) {
+  async function submit(values: ContactFormValues) {
     await fetch(`/api/contacts/${contact.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -58,11 +62,6 @@ export default function ContactPage() {
     dealsQuery.refetch();
   }
 
-  async function preview() {
-    const response = await fetch(`/api/contacts/${contact.id}/delete-preview`);
-    return response.json();
-  }
-
   return (
     <div className="record-page contact-page">
       <header className="record-header">
@@ -73,16 +72,32 @@ export default function ContactPage() {
           </div>
         </div>
         <div className="record-actions">
-          <button className="btn ghost" onClick={() => setEditOpen(true)}>Edit</button>
-          <button className="btn danger" onClick={() => setConfirmOpen(true)}>Delete</button>
+          <button className="btn ghost" onClick={() => setEditOpen(true)}>
+            Edit
+          </button>
+          <button className="btn danger" onClick={() => setConfirmOpen(true)}>
+            Delete
+          </button>
         </div>
       </header>
 
       <section className="record-facts">
-        <Fact label="Email" value={contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : "—"} />
+        <Fact
+          label="Email"
+          value={contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : "—"}
+        />
         <Fact label="Phone" value={contact.phone ?? "—"} />
         <Fact label="Job title" value={contact.job_title ?? "—"} />
-        <Fact label="Organization" value={organization ? <Link to={`/organizations/${organization.id}`}>{organization.name}</Link> : "No organization"} />
+        <Fact
+          label="Organization"
+          value={
+            organization ? (
+              <Link to={`/organizations/${organization.id}`}>{organization.name}</Link>
+            ) : (
+              "No organization"
+            )
+          }
+        />
       </section>
 
       <div className="contact-columns">
@@ -90,8 +105,17 @@ export default function ContactPage() {
           <div className="timeline-header">
             <h2>Activity and history</h2>
           </div>
-          <Timeline entries={timelineQuery.data ?? []} onChange={() => { contactQuery.refetch(); timelineQuery.refetch(); }} />
-          <p className="empty">Activities are logged from a deal. To add one, open a deal this contact is the main contact on.</p>
+          <Timeline
+            entries={timelineQuery.data ?? []}
+            onChange={() => {
+              contactQuery.refetch();
+              timelineQuery.refetch();
+            }}
+          />
+          <p className="empty">
+            Activities are logged from a deal. To add one, open a deal this contact is the main
+            contact on.
+          </p>
         </section>
 
         <aside className="contact-side">
@@ -111,19 +135,34 @@ export default function ContactPage() {
       <Modal open={editOpen} onOpenChange={setEditOpen} title="Edit contact">
         <ContactForm
           contact={contact}
-          organizations={(organizationsQuery.data ?? []).map((org) => ({ id: org.id, name: org.name }))}
+          organizations={(organizationsQuery.data ?? []).map((org) => ({
+            id: org.id,
+            name: org.name,
+          }))}
           onSubmit={submit}
           onCancel={() => setEditOpen(false)}
         />
       </Modal>
 
-      <Modal open={confirmOpen} onOpenChange={setConfirmOpen} title={`Delete ${contact.name}?`} footer={
-        <>
-          <button className="btn ghost" onClick={() => setConfirmOpen(false)}>Cancel</button>
-          <button className="btn danger" onClick={remove}>Delete contact</button>
-        </>
-      }>
-        <p>Their deals will be kept with no main contact. Their own activities will be deleted. This can't be undone.</p>
+      <Modal
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title={`Delete ${contact.name}?`}
+        footer={
+          <>
+            <button className="btn ghost" onClick={() => setConfirmOpen(false)}>
+              Cancel
+            </button>
+            <button className="btn danger" onClick={remove}>
+              Delete contact
+            </button>
+          </>
+        }
+      >
+        <p>
+          Their deals will be kept with no main contact. Their own activities will be deleted. This
+          can't be undone.
+        </p>
       </Modal>
     </div>
   );

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any, cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import models, rules
+from . import models, rules, rows
 from .db import get_row
 
 
@@ -16,7 +17,9 @@ def _now() -> datetime:
 
 
 def _activity_dict(session: Session, activity) -> dict:
-    contact = get_row(session, models.contacts, activity.contact_id) if activity.contact_id else None
+    contact = (
+        get_row(session, models.contacts, activity.contact_id) if activity.contact_id else None
+    )
     return {
         "id": activity.id,
         "type": activity.type,
@@ -44,7 +47,7 @@ def create_activity(session: Session, payload: dict) -> dict:
 
     now = _now()
     occurred_at = payload.get("occurred_at") or now
-    result = session.execute(
+    result: Any = session.execute(
         models.activities.insert().values(
             type=payload.get("type", "note"),
             description=payload["description"],
@@ -58,11 +61,13 @@ def create_activity(session: Session, payload: dict) -> dict:
         )
     )
     session.flush()
-    return _activity_dict(session, get_row(session, models.activities, result.inserted_primary_key[0]))
+    return _activity_dict(
+        session, get_row(session, models.activities, result.inserted_primary_key[0])
+    )
 
 
 def update_activity(session: Session, activity_id: int, payload: dict) -> dict | None:
-    activity = get_row(session, models.activities, activity_id)
+    activity = cast(rows.Activity, get_row(session, models.activities, activity_id))
     if activity is None:
         return None
     if "description" in payload and payload["description"] is not None:
@@ -92,7 +97,7 @@ def delete_activity(session: Session, activity_id: int) -> dict:
 
 
 def set_follow_up_done(session: Session, activity_id: int, done: bool) -> dict | None:
-    activity = get_row(session, models.activities, activity_id)
+    activity = cast(rows.Activity, get_row(session, models.activities, activity_id))
     if activity is None:
         return None
     activity.follow_up_done = done
@@ -116,9 +121,17 @@ def timeline_for_deal(session: Session, deal_id: int) -> list[dict]:
         {"kind": "activity", "activity": _activity_dict(session, a), "at": a.occurred_at}
         for a in activities
     ] + [
-        {"kind": "stage_change", "stage_change": {"id": s.id, "deal_id": s.deal_id,
-         "from_stage": s.from_stage, "to_stage": s.to_stage, "changed_at": s.changed_at},
-         "at": s.changed_at}
+        {
+            "kind": "stage_change",
+            "stage_change": {
+                "id": s.id,
+                "deal_id": s.deal_id,
+                "from_stage": s.from_stage,
+                "to_stage": s.to_stage,
+                "changed_at": s.changed_at,
+            },
+            "at": s.changed_at,
+        }
         for s in changes
     ]
     return sorted(entries, key=lambda e: e["at"], reverse=True)
@@ -149,7 +162,13 @@ def _contact_activity_entries(session: Session, contact_id: int) -> list[dict]:
         if activity.id in seen:
             continue
         seen.add(activity.id)
-        entries.append({"kind": "activity", "activity": _activity_dict(session, activity), "at": activity.occurred_at})
+        entries.append(
+            {
+                "kind": "activity",
+                "activity": _activity_dict(session, activity),
+                "at": activity.occurred_at,
+            }
+        )
     return sorted(entries, key=lambda e: e["at"], reverse=True)
 
 
@@ -168,10 +187,14 @@ def timeline_for_contact(session: Session, contact_id: int) -> list[dict]:
             .where(models.stage_changes.c.deal_id.in_(deal_ids))
             .order_by(models.stage_changes.c.changed_at.desc())
         ).all()
-    deal_names = {
-        row.id: row.name
-        for row in session.execute(select(models.deals).where(models.deals.c.id.in_(deal_ids)))
-    } if deal_ids else {}
+    deal_names = (
+        {
+            row.id: row.name
+            for row in session.execute(select(models.deals).where(models.deals.c.id.in_(deal_ids)))
+        }
+        if deal_ids
+        else {}
+    )
     for change in changes:
         entries.append(
             {

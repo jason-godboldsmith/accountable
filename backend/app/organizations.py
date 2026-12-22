@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -93,7 +94,9 @@ def get_organization(session: Session, org_id: int) -> dict | None:
             "close_date": d.close_date,
         }
         for d in session.execute(
-            select(models.deals).where(models.deals.c.organization_id == org_id).order_by(models.deals.c.id)
+            select(models.deals)
+            .where(models.deals.c.organization_id == org_id)
+            .order_by(models.deals.c.id)
         )
     ]
     return data
@@ -101,24 +104,30 @@ def get_organization(session: Session, org_id: int) -> dict | None:
 
 def create_organization(session: Session, payload: dict) -> dict:
     now = _now()
-    row = models.organizations.insert().values(
-        name=payload["name"],
-        website=payload.get("website"),
-        industry=payload.get("industry"),
-        notes=payload.get("notes"),
-        created_at=now,
-        updated_at=now,
+    result: Any = session.execute(
+        models.organizations.insert().values(
+            name=payload["name"],
+            website=payload.get("website"),
+            industry=payload.get("industry"),
+            notes=payload.get("notes"),
+            created_at=now,
+            updated_at=now,
+        )
     )
-    result = session.execute(row)
     session.flush()
-    return get_organization(session, result.inserted_primary_key[0])
+    organization = get_organization(session, result.inserted_primary_key[0])
+    if organization is None:
+        raise LookupError("organization not found")
+    return organization
 
 
 def update_organization(session: Session, org_id: int, payload: dict) -> dict | None:
     org = get_row(session, models.organizations, org_id)
     if org is None:
         return None
-    fields = {k: v for k, v in payload.items() if v is not None or k in ("website", "industry", "notes")}
+    fields = {
+        k: v for k, v in payload.items() if v is not None or k in ("website", "industry", "notes")
+    }
     fields["updated_at"] = _now()
     session.execute(
         models.organizations.update().where(models.organizations.c.id == org_id).values(**fields)

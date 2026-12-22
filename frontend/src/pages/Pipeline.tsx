@@ -9,7 +9,6 @@ import {
   closestCenter,
   useSensor,
   useSensors,
-  type DragStartEvent,
   type DragEndEvent,
 } from "@dnd-kit/core";
 import {
@@ -55,7 +54,7 @@ export default function Pipeline() {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
   const filtered = useMemo(() => {
@@ -65,7 +64,7 @@ export default function Pipeline() {
       (deal) =>
         deal.name.toLowerCase().includes(term) ||
         (deal.organization_name ?? "").toLowerCase().includes(term) ||
-        (deal.main_contact_name ?? "").toLowerCase().includes(term),
+        (deal.main_contact_name ?? "").toLowerCase().includes(term)
     );
   }, [deals, search]);
 
@@ -156,7 +155,15 @@ export default function Pipeline() {
               aria-label="Search deals"
             />
           </label>
-          <button className="btn" onClick={() => { setNewStage(null); setNewOpen(true); }}>+ New deal</button>
+          <button
+            className="btn"
+            onClick={() => {
+              setNewStage(null);
+              setNewOpen(true);
+            }}
+          >
+            + New deal
+          </button>
         </div>
       </div>
 
@@ -210,13 +217,26 @@ export default function Pipeline() {
                   <div className="col-head">
                     <span className={`pill stage-${column.stage}`}>{column.label}</span>
                     <span className="count">{columnDeals.length}</span>
-                    <button className="add" aria-label={`New deal in ${column.label}`} onClick={() => { setNewStage(column.stage); setNewOpen(true); }}>+</button>
+                    <button
+                      className="add"
+                      aria-label={`New deal in ${column.label}`}
+                      onClick={() => {
+                        setNewStage(column.stage);
+                        setNewOpen(true);
+                      }}
+                    >
+                      +
+                    </button>
                     <div className="totals">
                       <span className="mono">{money(total)}</span>
                       {!isClosed && <span className="mono"> · {money(expectedSum)}</span>}
                     </div>
                   </div>
-                  {isClosed && <div className="col-foot">This quarter · <Link to="/deals">See all in Deals</Link></div>}
+                  {isClosed && (
+                    <div className="col-foot">
+                      This quarter · <Link to="/deals">See all in Deals</Link>
+                    </div>
+                  )}
                   <div className="col-cards">
                     {columnDeals.map((deal) => (
                       <PipelineCardItem key={deal.id} deal={deal} />
@@ -228,20 +248,35 @@ export default function Pipeline() {
             );
           })}
         </div>
-        <DragOverlay>{activeDeal ? <div className="card overlay">{activeDeal.name}</div> : null}</DragOverlay>
+        <DragOverlay>
+          {activeDeal ? <div className="card overlay">{activeDeal.name}</div> : null}
+        </DragOverlay>
       </DndContext>
 
       <Modal
         open={newOpen}
         onOpenChange={setNewOpen}
-        title={newStage ? `New deal in ${COLUMNS.find((c) => c.stage === newStage)?.label ?? "New"}` : "New deal"}
+        title={
+          newStage
+            ? `New deal in ${COLUMNS.find((c) => c.stage === newStage)?.label ?? "New"}`
+            : "New deal"
+        }
       >
         <DealForm
-          contacts={(contactsQuery.data ?? []).map((contact) => ({ id: contact.id, name: contact.name }))}
-          organizations={(organizationsQuery.data ?? []).map((org) => ({ id: org.id, name: org.name }))}
+          contacts={(contactsQuery.data ?? []).map((contact) => ({
+            id: contact.id,
+            name: contact.name,
+          }))}
+          organizations={(organizationsQuery.data ?? []).map((org) => ({
+            id: org.id,
+            name: org.name,
+          }))}
           defaultStage={newStage ?? undefined}
           onSubmit={createDeal}
-          onCancel={() => { setNewOpen(false); setNewStage(null); }}
+          onCancel={() => {
+            setNewOpen(false);
+            setNewStage(null);
+          }}
         />
       </Modal>
     </div>
@@ -262,7 +297,12 @@ function PipelineCardItem({ deal }: { deal: Deal }) {
       style={style}
       className={`card${deal.stage === "won" || deal.stage === "lost" ? " woncard" : ""}${isDragging ? " dragging" : ""}`}
     >
-      <button className="card-drag" aria-label={`Reorder ${deal.name}`} {...attributes} {...listeners}>
+      <button
+        className="card-drag"
+        aria-label={`Reorder ${deal.name}`}
+        {...attributes}
+        {...listeners}
+      >
         ⠿
       </button>
       <Link to={`/deals/${deal.id}`} className="card-link">
@@ -286,16 +326,31 @@ function StageSplit({ deals, total }: { deals: Deal[]; total: number }) {
     <div className="split-wrap">
       <div className="splitbar">
         {openStages.map((stage) => {
-          const value = deals.filter((deal) => deal.stage === stage).reduce((sum, deal) => sum + deal.value, 0);
+          const value = deals
+            .filter((deal) => deal.stage === stage)
+            .reduce((sum, deal) => sum + deal.value, 0);
           const share = total > 0 ? (value / total) * 100 : 0;
-          return <div key={stage} style={{ width: `${share}%`, background: STAGE_BG[stage] }} title={`${stage} ${Math.round(share)}%`} />;
+          return (
+            <div
+              key={stage}
+              style={{ width: `${share}%`, background: STAGE_BG[stage] }}
+              title={`${stage} ${Math.round(share)}%`}
+            />
+          );
         })}
       </div>
       <div className="legend">
         {openStages.map((stage) => {
-          const value = deals.filter((deal) => deal.stage === stage).reduce((sum, deal) => sum + deal.value, 0);
+          const value = deals
+            .filter((deal) => deal.stage === stage)
+            .reduce((sum, deal) => sum + deal.value, 0);
           const share = total > 0 ? Math.round((value / total) * 100) : 0;
-          return <span key={stage}><i style={{ background: STAGE_BG[stage] }} />{stage} {share}%</span>;
+          return (
+            <span key={stage}>
+              <i style={{ background: STAGE_BG[stage] }} />
+              {stage} {share}%
+            </span>
+          );
         })}
       </div>
     </div>

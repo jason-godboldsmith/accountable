@@ -25,6 +25,21 @@ const schema = z.object({
 });
 export type DealFormValues = z.infer<typeof schema>;
 
+function initialValues(
+  deal: DealFormProps["deal"] | undefined,
+  defaultStage?: Stage
+): DealFormValues {
+  return {
+    name: deal?.name ?? "",
+    organization_id: deal?.organization_id ? String(deal.organization_id) : "",
+    main_contact_id: deal?.main_contact_id ? String(deal.main_contact_id) : "",
+    stage: deal?.stage ?? defaultStage ?? "new",
+    value: deal ? String(deal.value) : "",
+    probability: deal ? String(deal.probability) : "",
+    close_date: deal?.close_date ?? "",
+  };
+}
+
 export interface DealFormProps {
   contacts?: { id: number; name: string }[];
   organizations: { id: number; name: string }[];
@@ -43,37 +58,28 @@ export interface DealFormProps {
   onCancel: () => void;
 }
 
-export function DealForm({ contacts, organizations, deal, defaultStage, onSubmit, onCancel }: DealFormProps) {
+export function DealForm({
+  contacts,
+  organizations,
+  deal,
+  defaultStage,
+  onSubmit,
+  onCancel,
+}: DealFormProps) {
   const form = useForm<DealFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: deal?.name ?? "",
-      organization_id: deal?.organization_id ? String(deal.organization_id) : "",
-      main_contact_id: deal?.main_contact_id ? String(deal.main_contact_id) : "",
-      stage: deal?.stage ?? defaultStage ?? "new",
-      value: deal ? String(deal.value) : "",
-      probability: deal ? String(deal.probability) : "",
-      close_date: deal?.close_date ?? "",
-    },
+    defaultValues: initialValues(deal, defaultStage),
   });
 
   useEffect(() => {
     if (deal) {
-      form.reset({
-        name: deal.name,
-        organization_id: deal.organization_id ? String(deal.organization_id) : "",
-        main_contact_id: deal.main_contact_id ? String(deal.main_contact_id) : "",
-        stage: deal.stage,
-        value: String(deal.value),
-        probability: String(deal.probability),
-        close_date: deal.close_date ?? "",
-      });
+      form.reset(initialValues(deal, defaultStage));
     }
   }, [deal, form]);
 
   const organizationId = form.watch("organization_id");
   const contactOptions = (contacts ?? []).filter(
-    (contact) => !organizationId || String(contact.id) === String(organizationId),
+    (contact) => !organizationId || String(contact.id) === String(organizationId)
   );
 
   return (
@@ -85,7 +91,9 @@ export function DealForm({ contacts, organizations, deal, defaultStage, onSubmit
         <select className="input" {...form.register("organization_id")}>
           <option value="">Select organization</option>
           {organizations.map((org) => (
-            <option key={org.id} value={org.id}>{org.name}</option>
+            <option key={org.id} value={org.id}>
+              {org.name}
+            </option>
           ))}
         </select>
       </Field>
@@ -93,14 +101,18 @@ export function DealForm({ contacts, organizations, deal, defaultStage, onSubmit
         <select className="input" {...form.register("main_contact_id")}>
           <option value="">No contact</option>
           {contactOptions.map((contact) => (
-            <option key={contact.id} value={contact.id}>{contact.name}</option>
+            <option key={contact.id} value={contact.id}>
+              {contact.name}
+            </option>
           ))}
         </select>
       </Field>
       <Field label="Stage" error={form.formState.errors.stage?.message}>
         <select className="input" {...form.register("stage")}>
           {STAGES.map((stage) => (
-            <option key={stage.value} value={stage.value}>{stage.label}</option>
+            <option key={stage.value} value={stage.value}>
+              {stage.label}
+            </option>
           ))}
         </select>
       </Field>
@@ -108,14 +120,24 @@ export function DealForm({ contacts, organizations, deal, defaultStage, onSubmit
         <input className="input" type="number" min={0} step={1} {...form.register("value")} />
       </Field>
       <Field label="Probability (%)" error={form.formState.errors.probability?.message}>
-        <input className="input" type="number" min={0} max={100} {...form.register("probability")} />
+        <input
+          className="input"
+          type="number"
+          min={0}
+          max={100}
+          {...form.register("probability")}
+        />
       </Field>
       <Field label="Close date" error={form.formState.errors.close_date?.message}>
         <input className="input" type="date" {...form.register("close_date")} />
       </Field>
       <div className="form-actions">
-        <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn">Save</button>
+        <button type="button" className="btn ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="btn">
+          Save
+        </button>
       </div>
     </form>
   );

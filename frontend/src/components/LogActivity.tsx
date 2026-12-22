@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { api } from "../api/client";
-import type { Activity } from "../api/types";
 import { Modal } from "./Modal";
 import { ActivityForm } from "./forms/ActivityForm";
 
@@ -18,7 +17,11 @@ export function useActivityChanged(refetch: () => void) {
   return tick;
 }
 
-export function LogActivity({ dealId, contactId, onSaved }: {
+export function LogActivity({
+  dealId,
+  contactId,
+  onSaved,
+}: {
   dealId: number;
   contactId?: number | null;
   onSaved?: () => void;

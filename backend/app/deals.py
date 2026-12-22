@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any, cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -28,8 +29,10 @@ class _SessionStore:
     def add_stage_change(self, deal_id, from_stage, to_stage, when):
         self.session.execute(
             models.stage_changes.insert().values(
-                deal_id=deal_id, from_stage=from_stage,
-                to_stage=to_stage, changed_at=when,
+                deal_id=deal_id,
+                from_stage=from_stage,
+                to_stage=to_stage,
+                changed_at=when,
             )
         )
 
@@ -37,11 +40,13 @@ class _SessionStore:
 def _enrich(session: Session, deal) -> dict:
     deal_row = rows.deal_from_row(deal)
     today_ = rules.today()
-    org = get_row(session, models.organizations, deal.organization_id) if deal.organization_id else None
-    contact = (
-        get_row(session, models.contacts, deal.main_contact_id)
-        if deal.main_contact_id
+    org = (
+        get_row(session, models.organizations, deal.organization_id)
+        if deal.organization_id
         else None
+    )
+    contact = (
+        get_row(session, models.contacts, deal.main_contact_id) if deal.main_contact_id else None
     )
     return {
         "id": deal.id,
@@ -138,7 +143,7 @@ def create_deal(session: Session, payload: dict) -> dict:
     close_date = payload.get("close_date")
     if stage in ("won", "lost") and close_date is None:
         close_date = now.date()
-    result = session.execute(
+    result: Any = session.execute(
         models.deals.insert().values(
             name=payload["name"],
             organization_id=payload.get("organization_id"),
@@ -156,16 +161,21 @@ def create_deal(session: Session, payload: dict) -> dict:
     deal_id = result.inserted_primary_key[0]
     if stage == "won" and payload.get("main_contact_id"):
         _make_customer(session, payload["main_contact_id"], now)
-    return get_deal(session, deal_id)
+    deal = get_deal(session, deal_id)
+    if deal is None:
+        raise LookupError("deal not found")
+    return deal
 
 
-def _apply_change(session: Session, deal: dict, new_stage: str) -> None:
+def _apply_change(session: Session, deal: rows.Deal, new_stage: str) -> None:
     """Apply a stage change through the one shared rule, then write it back."""
     deal_row = rows.deal_from_row(deal)
     rules.change_stage(_SessionStore(session), deal_row, new_stage, when=_now())
+    deal_id = deal.id
+    assert deal_id is not None
     session.execute(
         models.deals.update()
-        .where(models.deals.c.id == deal["id"])
+        .where(models.deals.c.id == deal_id)
         .values(
             stage=deal_row.stage,
             probability=deal_row.probability,
@@ -173,20 +183,24 @@ def _apply_change(session: Session, deal: dict, new_stage: str) -> None:
             updated_at=deal_row.updated_at,
         )
     )
-    if new_stage == "won" and deal["main_contact_id"] is not None:
-        _make_customer(session, deal["main_contact_id"], _now())
+    if new_stage == "won":
+        main_contact_id = deal.main_contact_id
+        if main_contact_id is not None:
+            _make_customer(session, main_contact_id, _now())
     session.flush()
 
 
 def update_deal(session: Session, deal_id: int, payload: dict) -> dict | None:
-    deal = get_row(session, models.deals, deal_id)
+    deal = cast(rows.Deal, get_row(session, models.deals, deal_id))
     if deal is None:
         return None
 
     stage = payload.get("stage")
-    if stage is not None and stage != deal["stage"]:
+    if stage is not None and stage != deal.stage:
         _apply_change(session, deal, stage)
-        payload = {k: v for k, v in payload.items() if k not in ("stage", "probability", "close_date")}
+        payload = {
+            k: v for k, v in payload.items() if k not in ("stage", "probability", "close_date")
+        }
     else:
         if "probability" in payload and payload["probability"] is not None:
             deal.probability = payload["probability"]
@@ -203,40 +217,48 @@ def update_deal(session: Session, deal_id: int, payload: dict) -> dict | None:
         deal.updated_at = _now()
 
     session.flush()
+    deal_id: int | None = deal.id
+    assert deal_id is not None
     return get_deal(session, deal_id)
 
 
 def move_deal(session: Session, deal_id: int, stage: str, index: int) -> dict:
     """Move a deal to ``stage`` at position ``index`` within that stage's cards."""
-    deal = get_row(session, models.deals, deal_id)
+    deal = cast(rows.Deal, get_row(session, models.deals, deal_id))
     if deal is None:
         raise LookupError("deal not found")
 
-    same_stage = list_rows(
-        session,
-        select(models.deals)
-        .where(models.deals.c.stage == stage)
-        .order_by(models.deals.c.position, models.deals.c.id),
-    )
-    if deal.id not in [d.id for d in same_stage]:
+    same_stage = [
+        rows.deal_from_row(row)
+        for row in list_rows(
+            session,
+            select(models.deals)
+            .where(models.deals.c.stage == stage)
+            .order_by(models.deals.c.position, models.deals.c.id),
+        )
+    ]
+    deal_id_ = deal.id
+    assert deal_id_ is not None
+    if deal_id_ not in [d.id for d in same_stage]:
         same_stage = list(same_stage) + [deal]
-    order = [d.id for d in same_stage if d.id != deal_id]
+    order = [d.id for d in same_stage if d.id != deal_id_]
     index = max(0, min(index, len(order)))
-    order.insert(index, deal_id)
-    by_id = {d["id"]: d for d in same_stage}
-    for position, deal_id_ in enumerate(order):
-        by_id[deal_id_]["position"] = position
+    order.insert(index, deal_id_)
+    by_id = {d.id: d for d in same_stage}
+    for position, deal_id__ in enumerate(order):
+        by_id[deal_id__].position = position
         session.execute(
-            models.deals.update()
-            .where(models.deals.c.id == deal_id_)
-            .values(position=position)
+            models.deals.update().where(models.deals.c.id == deal_id__).values(position=position)
         )
 
-    if stage != deal["stage"]:
+    if stage != deal.stage:
         _apply_change(session, deal, stage)
 
     session.flush()
-    return get_deal(session, deal_id)
+    deal = get_deal(session, deal_id)
+    if deal is None:
+        raise LookupError("deal not found")
+    return deal
 
 
 def delete_preview_for(session: Session, deal_id: int) -> dict:

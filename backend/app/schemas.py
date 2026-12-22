@@ -12,36 +12,37 @@ Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 ActivityType = Literal["note", "call", "email"]
 
 
-class OrgCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
+class OrgBase(BaseModel):
+    name: str | None = None
     website: str | None = None
     industry: str | None = None
     notes: str | None = None
 
 
-class OrgUpdate(OrgCreate):
+class OrgCreate(OrgBase):
+    name: str | None = Field(min_length=1, max_length=200)
+
+
+class OrgUpdate(OrgBase):
     name: str | None = Field(default=None, min_length=1, max_length=200)
-    website: str | None = None
-    industry: str | None = None
-    notes: str | None = None
 
 
-class ContactCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=200)
-    email: str | None = None
-    phone: str | None = None
-    job_title: str | None = None
-    organization_id: int | None = None
-    status: ContactStatus = "lead"
-
-
-class ContactUpdate(ContactCreate):
-    name: str | None = Field(default=None, min_length=1, max_length=200)
+class ContactBase(BaseModel):
+    name: str | None = None
     email: str | None = None
     phone: str | None = None
     job_title: str | None = None
     organization_id: int | None = None
     status: ContactStatus | None = None
+
+
+class ContactCreate(ContactBase):
+    name: str | None = Field(min_length=1, max_length=200)
+    status: ContactStatus | None = "lead"
+
+
+class ContactUpdate(ContactBase):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
 
 
 class DealCreate(BaseModel):

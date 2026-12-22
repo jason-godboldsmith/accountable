@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -41,10 +42,12 @@ def get_contact(session: Session, contact_id: int) -> dict | None:
     if contact is None:
         return None
     data = _contact_dict(contact)
-    org = get_row(session, models.organizations, contact.organization_id) if contact.organization_id else None
-    data["organization"] = (
-        {"id": org.id, "name": org.name} if org is not None else None
+    org = (
+        get_row(session, models.organizations, contact.organization_id)
+        if contact.organization_id
+        else None
     )
+    data["organization"] = {"id": org.id, "name": org.name} if org is not None else None
     data["deals"] = [
         {
             "id": d.id,
@@ -64,7 +67,7 @@ def get_contact(session: Session, contact_id: int) -> dict | None:
 
 def create_contact(session: Session, payload: dict) -> dict:
     now = _now()
-    result = session.execute(
+    result: Any = session.execute(
         models.contacts.insert().values(
             name=payload["name"],
             email=payload.get("email"),
@@ -77,14 +80,19 @@ def create_contact(session: Session, payload: dict) -> dict:
         )
     )
     session.flush()
-    return get_contact(session, result.inserted_primary_key[0])
+    contact = get_contact(session, result.inserted_primary_key[0])
+    if contact is None:
+        raise LookupError("contact not found")
+    return contact
 
 
 def update_contact(session: Session, contact_id: int, payload: dict) -> dict | None:
     contact = get_row(session, models.contacts, contact_id)
     if contact is None:
         return None
-    fields = {k: v for k, v in payload.items() if v is not None or k in ("email", "phone", "job_title")}
+    fields = {
+        k: v for k, v in payload.items() if v is not None or k in ("email", "phone", "job_title")
+    }
     fields["updated_at"] = _now()
     session.execute(
         models.contacts.update().where(models.contacts.c.id == contact_id).values(**fields)

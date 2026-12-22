@@ -6,35 +6,107 @@ tests can rely on it. Dates count back from "today" in the UK timezone.
 
 from __future__ import annotations
 
-import random
 from datetime import date, datetime, time, timedelta
+from typing import cast
 
 from sqlalchemy import delete
 
 from . import models
-from .db import create_schema, engine
-from .rules import STAGES, USUAL_PROBABILITY, today
+from .db import create_schema, engine, inserted_id
+from .rules import USUAL_PROBABILITY, today
 
 FIRST_NAME = [
-    "Alice", "Ben", "Chloe", "Dan", "Ella", "Finn", "Grace", "Harry", "Isla", "Jack",
-    "Kira", "Liam", "Mia", "Noah", "Olivia", "Patrick", "Rose", "Sam", "Tessa", "Umar",
-    "Vera", "Will", "Ximena", "Yusuf", "Zoe",
+    "Alice",
+    "Ben",
+    "Chloe",
+    "Dan",
+    "Ella",
+    "Finn",
+    "Grace",
+    "Harry",
+    "Isla",
+    "Jack",
+    "Kira",
+    "Liam",
+    "Mia",
+    "Noah",
+    "Olivia",
+    "Patrick",
+    "Rose",
+    "Sam",
+    "Tessa",
+    "Umar",
+    "Vera",
+    "Will",
+    "Ximena",
+    "Yusuf",
+    "Zoe",
 ]
 LAST_NAME = [
-    "Auckland", "Barnes", "Cole", "Doyle", "Ellery", "Farrier", "Gale", "Holt", "Irwin",
-    "Jayson", "Kettering", "Lovell", "Merrick", "Naylor", "Orwin", "Parker", "Quill",
-    "Rusk", "Sibley", "Tucker", "Underhill", "Vane", "Weller", "Yaxley", "Ashcombe",
+    "Auckland",
+    "Barnes",
+    "Cole",
+    "Doyle",
+    "Ellery",
+    "Farrier",
+    "Gale",
+    "Holt",
+    "Irwin",
+    "Jayson",
+    "Kettering",
+    "Lovell",
+    "Merrick",
+    "Naylor",
+    "Orwin",
+    "Parker",
+    "Quill",
+    "Rusk",
+    "Sibley",
+    "Tucker",
+    "Underhill",
+    "Vane",
+    "Weller",
+    "Yaxley",
+    "Ashcombe",
 ]
 INDUSTRIES = [
-    "Manufacturing", "Professional services", "Retail", "Construction", "Healthcare",
-    "Technology", "Hospitality", "Logistics", "Education", "Finance",
+    "Manufacturing",
+    "Professional services",
+    "Retail",
+    "Construction",
+    "Healthcare",
+    "Technology",
+    "Hospitality",
+    "Logistics",
+    "Education",
+    "Finance",
 ]
 ORG_NAMES = [
-    "Kiln Monitoring", "Harrowdown School", "Ridley & Co", "Ashcombe Homes", "Wrenfield Ltd",
-    "Bracken Trust", "Carrow Court", "Elmley Farm", "Fenmoor", "Garthpool",
-    "Hollin Group", "Irthing", "Kelvinside", "Lowdham", "Marlow House", "Newton",
-    "Orchard", "Panton", "Quidham", "Rushford", "Salthouse", "Tilbury", "Vernon",
-    "Walton", "Ashdown",
+    "Kiln Monitoring",
+    "Harrowdown School",
+    "Ridley & Co",
+    "Ashcombe Homes",
+    "Wrenfield Ltd",
+    "Bracken Trust",
+    "Carrow Court",
+    "Elmley Farm",
+    "Fenmoor",
+    "Garthpool",
+    "Hollin Group",
+    "Irthing",
+    "Kelvinside",
+    "Lowdham",
+    "Marlow House",
+    "Newton",
+    "Orchard",
+    "Panton",
+    "Quidham",
+    "Rushford",
+    "Salthouse",
+    "Tilbury",
+    "Vernon",
+    "Walton",
+    "Ashdown",
 ]
 ACTIVITY_VERB = {"note": "Left a note", "call": "Made a call", "email": "Sent an email"}
 OPEN_STAGES = ["new", "qualified", "proposal", "negotiation"]
@@ -83,9 +155,7 @@ def _build(today_: date) -> dict:
         else:
             stage = OPEN_STAGES[i % 4]
             close = (
-                today_ - timedelta(days=1 + i % 40)
-                if i < 124
-                else today_ + timedelta(days=200 + i)
+                today_ - timedelta(days=1 + i % 40) if i < 124 else today_ + timedelta(days=200 + i)
             )
         probability = USUAL_PROBABILITY[stage]
         if i % 23 == 0 and stage in OPEN_STAGES:
@@ -112,14 +182,16 @@ def _build(today_: date) -> dict:
         elif deal["stage"] == "lost":
             path = ["new", "qualified", "lost"]
         else:
-            path = OPEN_STAGES[: OPEN_STAGES.index(deal["stage"]) + 1]
+            stage = cast(str, deal["stage"])
+            path = OPEN_STAGES[: OPEN_STAGES.index(stage) + 1]
         for previous, new in zip(path, path[1:]):
             stage_changes.append(
                 {
                     "deal_index": index,
                     "from_stage": previous,
                     "to_stage": new,
-                    "changed_at": deal["created_at"] + timedelta(days=3 + index % 20),
+                    "changed_at": cast(datetime, deal["created_at"])
+                    + timedelta(days=3 + index % 20),
                 }
             )
 
@@ -148,7 +220,13 @@ def _build(today_: date) -> dict:
             }
         )
 
-    return {"orgs": orgs, "contacts": contacts, "deals": deals, "stage_changes": stage_changes, "activities": activities}
+    return {
+        "orgs": orgs,
+        "contacts": contacts,
+        "deals": deals,
+        "stage_changes": stage_changes,
+        "activities": activities,
+    }
 
 
 def seed(engine_=None) -> None:
@@ -158,57 +236,73 @@ def seed(engine_=None) -> None:
     data = _build(today())
 
     with target.begin() as connection:
-        for table in (models.stage_changes, models.activities, models.deals, models.contacts, models.organizations):
+        for table in (
+            models.stage_changes,
+            models.activities,
+            models.deals,
+            models.contacts,
+            models.organizations,
+        ):
             connection.execute(delete(table))
 
         now = _dt(today(), 8)
         org_ids = [
-            connection.execute(
-                models.organizations.insert().values(
-                    name=org["name"], website=org["website"], industry=org["industry"],
-                    notes=org["notes"], created_at=now, updated_at=now,
+            inserted_id(
+                connection.execute(
+                    models.organizations.insert().values(
+                        name=org["name"],
+                        website=org["website"],
+                        industry=org["industry"],
+                        notes=org["notes"],
+                        created_at=now,
+                        updated_at=now,
+                    )
                 )
-            ).inserted_primary_key[0]
+            )
             for org in data["orgs"]
         ]
 
         contact_ids = [
-            connection.execute(
-                models.contacts.insert().values(
-                    name=contact["name"],
-                    email=contact["email"],
-                    phone=contact["phone"],
-                    job_title=contact["job_title"],
-                    organization_id=org_ids[contact["organization_index"] - 1]
-                    if contact["organization_index"]
-                    else None,
-                    status=contact["status"],
-                    created_at=now,
-                    updated_at=now,
+            inserted_id(
+                connection.execute(
+                    models.contacts.insert().values(
+                        name=contact["name"],
+                        email=contact["email"],
+                        phone=contact["phone"],
+                        job_title=contact["job_title"],
+                        organization_id=org_ids[contact["organization_index"] - 1]
+                        if contact["organization_index"]
+                        else None,
+                        status=contact["status"],
+                        created_at=now,
+                        updated_at=now,
+                    )
                 )
-            ).inserted_primary_key[0]
+            )
             for contact in data["contacts"]
         ]
 
         deal_ids = []
         for index, deal in enumerate(data["deals"]):
             deal_ids.append(
-                connection.execute(
-                    models.deals.insert().values(
-                        name=deal["name"],
-                        organization_id=org_ids[deal["organization_index"] - 1],
-                        main_contact_id=contact_ids[deal["main_contact_index"] - 1]
-                        if deal["main_contact_index"]
-                        else None,
-                        stage=deal["stage"],
-                        value=deal["value"],
-                        probability=deal["probability"],
-                        close_date=deal["close_date"],
-                        position=index,
-                        created_at=deal["created_at"],
-                        updated_at=deal["created_at"],
+                inserted_id(
+                    connection.execute(
+                        models.deals.insert().values(
+                            name=deal["name"],
+                            organization_id=org_ids[deal["organization_index"] - 1],
+                            main_contact_id=contact_ids[deal["main_contact_index"] - 1]
+                            if deal["main_contact_index"]
+                            else None,
+                            stage=deal["stage"],
+                            value=deal["value"],
+                            probability=deal["probability"],
+                            close_date=deal["close_date"],
+                            position=index,
+                            created_at=deal["created_at"],
+                            updated_at=deal["created_at"],
+                        )
                     )
-                ).inserted_primary_key[0]
+                )
             )
 
         # A won deal's main contact is a customer.

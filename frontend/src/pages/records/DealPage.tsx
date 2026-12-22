@@ -6,12 +6,17 @@ import { Timeline } from "../../components/Timeline";
 import { LogActivity } from "../../components/LogActivity";
 import { Modal } from "../../components/Modal";
 import { DealForm } from "../../components/forms/DealForm";
+import type { DealFormValues } from "../../components/forms/DealForm";
 import { money, dateLong, lateLabel } from "../../lib/format";
 import type { Stage } from "../../api/types";
 
 const STAGE_LABELS: Record<Stage, string> = {
-  new: "New", qualified: "Qualified", proposal: "Proposal",
-  negotiation: "Negotiation", won: "Won", lost: "Lost",
+  new: "New",
+  qualified: "Qualified",
+  proposal: "Proposal",
+  negotiation: "Negotiation",
+  won: "Won",
+  lost: "Lost",
 };
 
 export default function DealPage() {
@@ -42,7 +47,7 @@ export default function DealPage() {
     navigate("/deals");
   }
 
-  async function submit(values: any) {
+  async function submit(values: DealFormValues) {
     await fetch(`/api/deals/${dealItem.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -60,11 +65,6 @@ export default function DealPage() {
     dealQuery.refetch();
   }
 
-  async function preview() {
-    const response = await fetch(`/api/deals/${deal.id}/delete-preview`);
-    return response.json();
-  }
-
   return (
     <div className="record-page">
       <header className="record-header">
@@ -77,8 +77,12 @@ export default function DealPage() {
           </div>
         </div>
         <div className="record-actions">
-          <button className="btn ghost" onClick={() => setEditOpen(true)}>Edit</button>
-          <button className="btn danger" onClick={() => setConfirmOpen(true)}>Delete</button>
+          <button className="btn ghost" onClick={() => setEditOpen(true)}>
+            Edit
+          </button>
+          <button className="btn danger" onClick={() => setConfirmOpen(true)}>
+            Delete
+          </button>
         </div>
       </header>
 
@@ -87,8 +91,22 @@ export default function DealPage() {
         <Fact label="Probability" value={`${deal.probability}%`} />
         <Fact label="Expected revenue" value={money(deal.expected_revenue)} />
         <Fact label="Close date" value={deal.close_date ? dateLong(deal.close_date) : "—"} />
-        <Fact label="Organization" value={organization ? <Link to={`/organizations/${organization.id}`}>{organization.name}</Link> : "No organization"} />
-        <Fact label="Main contact" value={contact ? <Link to={`/contacts/${contact.id}`}>{contact.name}</Link> : "No contact"} />
+        <Fact
+          label="Organization"
+          value={
+            organization ? (
+              <Link to={`/organizations/${organization.id}`}>{organization.name}</Link>
+            ) : (
+              "No organization"
+            )
+          }
+        />
+        <Fact
+          label="Main contact"
+          value={
+            contact ? <Link to={`/contacts/${contact.id}`}>{contact.name}</Link> : "No contact"
+          }
+        />
       </section>
 
       <section className="record-timeline">
@@ -100,25 +118,43 @@ export default function DealPage() {
             onSaved={() => dealQuery.refetch()}
           />
         </div>
-        <Timeline entries={timelineQuery.data ?? []} onChange={() => { dealQuery.refetch(); timelineQuery.refetch(); }} />
+        <Timeline
+          entries={timelineQuery.data ?? []}
+          onChange={() => {
+            dealQuery.refetch();
+            timelineQuery.refetch();
+          }}
+        />
       </section>
 
       <Modal open={editOpen} onOpenChange={setEditOpen} title="Edit deal">
         <DealForm
           contacts={(contactsQuery.data ?? []).map((c) => ({ id: c.id, name: c.name }))}
-          organizations={(organizationsQuery.data ?? []).map((org) => ({ id: org.id, name: org.name }))}
+          organizations={(organizationsQuery.data ?? []).map((org) => ({
+            id: org.id,
+            name: org.name,
+          }))}
           deal={deal}
           onSubmit={submit}
           onCancel={() => setEditOpen(false)}
         />
       </Modal>
 
-      <Modal open={confirmOpen} onOpenChange={setConfirmOpen} title={`Delete ${deal.name}?`} footer={
-        <>
-          <button className="btn ghost" onClick={() => setConfirmOpen(false)}>Cancel</button>
-          <button className="btn danger" onClick={remove}>Delete deal</button>
-        </>
-      }>
+      <Modal
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title={`Delete ${deal.name}?`}
+        footer={
+          <>
+            <button className="btn ghost" onClick={() => setConfirmOpen(false)}>
+              Cancel
+            </button>
+            <button className="btn danger" onClick={remove}>
+              Delete deal
+            </button>
+          </>
+        }
+      >
         <p>Its activities and stage changes will be deleted. This can't be undone.</p>
       </Modal>
     </div>

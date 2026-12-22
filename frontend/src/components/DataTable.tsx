@@ -8,11 +8,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import type { ColumnDef } from "@tanstack/react-table";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from "@radix-ui/react-dialog";
+import { Dialog, DialogContent, DialogTitle } from "@radix-ui/react-dialog";
 
 export interface DeletePreview {
   kept: string[];
@@ -40,7 +36,7 @@ export interface TableProps<T> {
   getRowLabel?: (row: T) => string;
 }
 
-export function DataTable<T>({
+export function DataTable<T extends { name: string }>({
   title,
   addLabel,
   columns,
@@ -70,14 +66,14 @@ export function DataTable<T>({
           <span className="row-actions-inner">
             <button
               className="icon-btn"
-              aria-label={`Edit ${getRowLabel ? getRowLabel(row.original) : (row.original as any).name}`}
+              aria-label={`Edit ${getRowLabel ? getRowLabel(row.original) : row.original.name}`}
               onClick={() => onEdit(row.original)}
             >
               <Pencil aria-hidden="true" />
             </button>
             <button
               className="icon-btn danger"
-              aria-label={`Delete ${getRowLabel ? getRowLabel(row.original) : (row.original as any).name}`}
+              aria-label={`Delete ${getRowLabel ? getRowLabel(row.original) : row.original.name}`}
               onClick={() => askDelete(row.original)}
             >
               <Trash2 aria-hidden="true" />
@@ -86,7 +82,7 @@ export function DataTable<T>({
         ),
       },
     ],
-    [columns, onEdit],
+    [columns, onEdit, getRowLabel, askDelete]
   );
 
   const table = useReactTable({
@@ -135,9 +131,12 @@ export function DataTable<T>({
     } else if (preview.deleted.includes("activities")) {
       parts.push("Their activities will be deleted.");
     }
-    if (preview.kept.includes("contacts")) parts.push("Its contacts will be kept, with no organization.");
-    if (preview.kept.includes("deals") && preview.kept.includes("contacts")) parts.push("Its deals will be kept, with no organization.");
-    if (preview.kept.includes("deals") && !preview.kept.includes("contacts")) parts.push("Their deals will be kept, with no main contact.");
+    if (preview.kept.includes("contacts"))
+      parts.push("Its contacts will be kept, with no organization.");
+    if (preview.kept.includes("deals") && preview.kept.includes("contacts"))
+      parts.push("Its deals will be kept, with no organization.");
+    if (preview.kept.includes("deals") && !preview.kept.includes("contacts"))
+      parts.push("Their deals will be kept, with no main contact.");
     parts.push("This can't be undone.");
     return parts.join(" ");
   }
@@ -245,12 +244,16 @@ export function DataTable<T>({
 
       <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent className="modal">
-          <DialogTitle className="modal-title">Delete {deleteTarget ? getDeleteLabel(deleteTarget) : ""}?</DialogTitle>
+          <DialogTitle className="modal-title">
+            Delete {deleteTarget ? getDeleteLabel(deleteTarget) : ""}?
+          </DialogTitle>
           <div className="modal-body">
             <p>{deleteCopy()}</p>
           </div>
           <div className="modal-footer">
-            <button className="btn ghost" onClick={() => setDeleteTarget(null)}>Cancel</button>
+            <button className="btn ghost" onClick={() => setDeleteTarget(null)}>
+              Cancel
+            </button>
             <button className="btn danger" onClick={confirmDelete} disabled={deleting}>
               {deleting ? "Deleting…" : "Delete"}
             </button>

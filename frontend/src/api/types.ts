@@ -94,7 +94,10 @@ export interface Dashboard {
     start: string;
     end: string;
   };
-  won_chart: { type: "line" | "bar"; points: { week_start?: string; month?: string; value: number }[] };
+  won_chart: {
+    type: "line" | "bar";
+    points: { week_start?: string; month?: string; value: number }[];
+  };
   open: {
     open_pipeline: number;
     open_deal_count: number;

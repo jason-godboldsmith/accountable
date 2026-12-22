@@ -19,3 +19,10 @@ Update `docs/STATUS.md` when you finish a piece of work.
 - Every change gets its own folder `docs/changes/<branch name>/` containing an `intent.md` and a `plan.md`. The branch name is the folder name.
 - When working a change, read only that change's folder plus `docs/spec.md`. Do not read other change folders; they are the record of past work, not context for the current one.
 - `docs/spec.md` describes the whole product as it stands. It is the authority for what the product does. A change's `intent.md` describes what that change should add or alter; if it and `docs/spec.md` disagree, the change must be reconciled with `docs/spec.md` rather than the other way round.
+
+## Quality checks
+
+- `npm run check` — Prettier + ESLint (frontend), ruff format + ruff check (backend), cyclomatic complexity ≤ 15 (ESLint `complexity`, ruff `C901`), tsc (frontend) + ty (backend), gitleaks (allowing the git-ignored `.env`), and the full test suite including end-to-end tests. Fails if any of them fails.
+- `npm run check:quick` — the same checks without the end-to-end tests.
+- `npm run format` — fixes formatting (Prettier `--write` + ruff format).
+

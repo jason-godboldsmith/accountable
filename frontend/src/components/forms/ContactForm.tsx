@@ -15,6 +15,17 @@ const schema = z.object({
 
 export type ContactFormValues = z.infer<typeof schema>;
 
+function initialValues(contact: ContactFormProps["contact"] | undefined): ContactFormValues {
+  return {
+    name: contact?.name ?? "",
+    email: contact?.email ?? "",
+    phone: contact?.phone ?? "",
+    job_title: contact?.job_title ?? "",
+    organization_id: contact?.organization_id ? String(contact.organization_id) : "",
+    status: contact?.status ?? "lead",
+  };
+}
+
 export interface ContactFormProps {
   contact?: {
     id: number;
@@ -33,26 +44,12 @@ export interface ContactFormProps {
 export function ContactForm({ contact, organizations, onSubmit, onCancel }: ContactFormProps) {
   const form = useForm<ContactFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: {
-      name: contact?.name ?? "",
-      email: contact?.email ?? "",
-      phone: contact?.phone ?? "",
-      job_title: contact?.job_title ?? "",
-      organization_id: contact?.organization_id ? String(contact.organization_id) : "",
-      status: contact?.status ?? "lead",
-    },
+    defaultValues: initialValues(contact),
   });
 
   useEffect(() => {
     if (contact) {
-      form.reset({
-        name: contact.name,
-        email: contact.email ?? "",
-        phone: contact.phone ?? "",
-        job_title: contact.job_title ?? "",
-        organization_id: contact.organization_id ? String(contact.organization_id) : "",
-        status: contact.status,
-      });
+      form.reset(initialValues(contact));
     }
   }, [contact, form]);
 
@@ -74,7 +71,9 @@ export function ContactForm({ contact, organizations, onSubmit, onCancel }: Cont
         <select className="input" {...form.register("organization_id")}>
           <option value="">No organization</option>
           {organizations.map((org) => (
-            <option key={org.id} value={org.id}>{org.name}</option>
+            <option key={org.id} value={org.id}>
+              {org.name}
+            </option>
           ))}
         </select>
       </Field>
@@ -86,8 +85,12 @@ export function ContactForm({ contact, organizations, onSubmit, onCancel }: Cont
         </select>
       </Field>
       <div className="form-actions">
-        <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn">Save</button>
+        <button type="button" className="btn ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="btn">
+          Save
+        </button>
       </div>
     </form>
   );

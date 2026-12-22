@@ -12,7 +12,13 @@ const schema = z.object({
 export type OrgFormValues = z.infer<typeof schema>;
 
 export interface OrgFormProps {
-  organization?: { id: number; name: string; website: string | null; industry: string | null; notes: string | null };
+  organization?: {
+    id: number;
+    name: string;
+    website: string | null;
+    industry: string | null;
+    notes: string | null;
+  };
   onSubmit: (values: OrgFormValues) => Promise<void> | void;
   onCancel: () => void;
 }
@@ -54,15 +60,27 @@ export function OrgForm({ organization, onSubmit, onCancel }: OrgFormProps) {
         <textarea className="input" rows={3} {...form.register("notes")} />
       </Field>
       <div className="form-actions">
-        <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn">Save</button>
+        <button type="button" className="btn ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="btn">
+          Save
+        </button>
       </div>
     </form>
   );
 }
 
-export function Field({ label, error, required, children }: {
-  label: string; error?: string; required?: boolean; children: React.ReactNode;
+export function Field({
+  label,
+  error,
+  required,
+  children,
+}: {
+  label: string;
+  error?: string;
+  required?: boolean;
+  children: React.ReactNode;
 }) {
   return (
     <label className="field">
@@ -70,7 +88,11 @@ export function Field({ label, error, required, children }: {
         {label} {required && <span aria-hidden="true">*</span>}
       </span>
       {children}
-      {error && <span className="field-error" role="alert">{error}</span>}
+      {error && (
+        <span className="field-error" role="alert">
+          {error}
+        </span>
+      )}
     </label>
   );
 }

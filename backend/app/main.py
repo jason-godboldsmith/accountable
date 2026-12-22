@@ -57,10 +57,7 @@ def _handle_validation(error: ValueError):
 @app.get("/api/meta")
 def meta():
     return {
-        "stages": [
-            {"stage": stage, "probability": USUAL_PROBABILITY[stage]}
-            for stage in STAGES
-        ],
+        "stages": [{"stage": stage, "probability": USUAL_PROBABILITY[stage]} for stage in STAGES],
         "today": today().isoformat(),
     }
 
@@ -80,7 +77,9 @@ def get_organization(org_id: int, session: Session = Depends(get_session)):
 
 @app.post("/api/organizations", status_code=201)
 def create_organization(payload: schemas.OrgCreate, session: Session = Depends(get_session)):
-    return organizations_service.create_organization(session, payload.model_dump(exclude_unset=True))
+    return organizations_service.create_organization(
+        session, payload.model_dump(exclude_unset=True)
+    )
 
 
 @app.patch("/api/organizations/{org_id}")
@@ -155,9 +154,7 @@ def delete_contact(contact_id: int, session: Session = Depends(get_session)):
 
 
 @app.get("/api/deals")
-def list_deals(
-    stage: str | None = Query(default=None), session: Session = Depends(get_session)
-):
+def list_deals(stage: str | None = Query(default=None), session: Session = Depends(get_session)):
     return deals_service.list_deals(session, stage=stage)
 
 
@@ -175,21 +172,15 @@ def create_deal(payload: schemas.DealCreate, session: Session = Depends(get_sess
 
 
 @app.patch("/api/deals/{deal_id}")
-def update_deal(
-    deal_id: int, payload: schemas.DealUpdate, session: Session = Depends(get_session)
-):
-    data = deals_service.update_deal(
-        session, deal_id, payload.model_dump(exclude_unset=True)
-    )
+def update_deal(deal_id: int, payload: schemas.DealUpdate, session: Session = Depends(get_session)):
+    data = deals_service.update_deal(session, deal_id, payload.model_dump(exclude_unset=True))
     if data is None:
         _not_found("Deal not found")
     return data
 
 
 @app.post("/api/deals/{deal_id}/move")
-def move_deal(
-    deal_id: int, payload: schemas.MoveRequest, session: Session = Depends(get_session)
-):
+def move_deal(deal_id: int, payload: schemas.MoveRequest, session: Session = Depends(get_session)):
     try:
         return deals_service.move_deal(session, deal_id, payload.stage, payload.index)
     except LookupError as error:
@@ -246,9 +237,7 @@ def update_activity(
 
 
 @app.post("/api/activities/{activity_id}/done")
-def mark_activity_done(
-    activity_id: int, payload: dict, session: Session = Depends(get_session)
-):
+def mark_activity_done(activity_id: int, payload: dict, session: Session = Depends(get_session)):
     data = activities_service.set_follow_up_done(
         session, activity_id, bool(payload.get("done", True))
     )

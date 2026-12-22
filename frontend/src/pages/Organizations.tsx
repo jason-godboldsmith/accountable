@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useOrganizations, useContacts, useDeals } from "../hooks/queries";
 import { DataTable } from "../components/DataTable";
 import { Modal } from "../components/Modal";
 import { OrgForm } from "../components/forms/OrgForm";
 import type { Organization } from "../api/types";
+import type { ColumnDef } from "@tanstack/react-table";
 
 export default function Organizations() {
-  const navigate = useNavigate();
   const orgQuery = useOrganizations();
   const contactsQuery = useContacts();
   const dealsQuery = useDeals();
@@ -19,7 +19,8 @@ export default function Organizations() {
   const deals = dealsQuery.data ?? [];
 
   const contactCounts = contacts.reduce<Record<number, number>>((acc, contact) => {
-    if (contact.organization_id) acc[contact.organization_id] = (acc[contact.organization_id] ?? 0) + 1;
+    if (contact.organization_id)
+      acc[contact.organization_id] = (acc[contact.organization_id] ?? 0) + 1;
     return acc;
   }, {});
   const openByOrg = deals.reduce<Record<number, { count: number; value: number }>>((acc, deal) => {
@@ -61,7 +62,12 @@ export default function Organizations() {
     setFormOpen(true);
   }
 
-  async function submit(values: { name: string; website?: string; industry?: string; notes?: string }) {
+  async function submit(values: {
+    name: string;
+    website?: string;
+    industry?: string;
+    notes?: string;
+  }) {
     const url = editing ? `/api/organizations/${editing.id}` : "/api/organizations";
     const method = editing ? "PATCH" : "POST";
     const response = await fetch(url, {
@@ -77,30 +83,42 @@ export default function Organizations() {
     dealsQuery.refetch();
   }
 
-  const columns = [
+  const columns: ColumnDef<Organization, unknown>[] = [
     {
       accessorKey: "name",
       header: "Name",
-      cell: ({ row }: any) => (
-        <Link className="cell-link" to={`/organizations/${row.original.id}`}>{row.original.name}</Link>
+      cell: ({ row }: { row: { original: Organization } }) => (
+        <Link className="cell-link" to={`/organizations/${row.original.id}`}>
+          {row.original.name}
+        </Link>
       ),
     },
     { accessorKey: "industry", header: "Industry" },
     {
       accessorKey: "website",
       header: "Website",
-      cell: ({ row }: any) => row.original.website ?? "—",
+      cell: ({ row }: { row: { original: Organization } }) => row.original.website ?? "—",
     },
-    { accessorKey: "contact_count", header: "Contacts", cell: ({ row }: any) => row.original.contact_count },
-    { accessorKey: "open_deal_count", header: "Open deals", cell: ({ row }: any) => row.original.open_deal_count },
+    {
+      accessorKey: "contact_count",
+      header: "Contacts",
+      cell: ({ row }: { row: { original: Organization } }) => row.original.contact_count,
+    },
+    {
+      accessorKey: "open_deal_count",
+      header: "Open deals",
+      cell: ({ row }: { row: { original: Organization } }) => row.original.open_deal_count,
+    },
     {
       accessorKey: "open_value",
       header: "Open value",
-      cell: ({ row }: any) => (
-        <span className="mono">£{new Intl.NumberFormat("en-GB").format(row.original.open_value)}</span>
+      cell: ({ row }: { row: { original: Organization } }) => (
+        <span className="mono">
+          £{new Intl.NumberFormat("en-GB").format(row.original.open_value)}
+        </span>
       ),
     },
-  ] as any;
+  ];
 
   return (
     <>
@@ -126,7 +144,10 @@ export default function Organizations() {
         <OrgForm
           organization={editing ?? undefined}
           onSubmit={submit}
-          onCancel={() => { setFormOpen(false); setEditing(null); }}
+          onCancel={() => {
+            setFormOpen(false);
+            setEditing(null);
+          }}
         />
       </Modal>
     </>

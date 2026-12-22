@@ -5,13 +5,7 @@ import { DataTable } from "../components/DataTable";
 import { Modal } from "../components/Modal";
 import { ContactForm } from "../components/forms/ContactForm";
 import type { Contact, ContactStatus } from "../api/types";
-
-const STATUS_OPTIONS: { value: "all" | ContactStatus; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "lead", label: "Lead" },
-  { value: "qualified", label: "Qualified" },
-  { value: "customer", label: "Customer" },
-];
+import type { ColumnDef } from "@tanstack/react-table";
 
 export default function Contacts() {
   const [status, setStatus] = useState<"all" | ContactStatus>("all");
@@ -21,9 +15,8 @@ export default function Contacts() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Contact | null>(null);
 
-  const contacts = contactsQuery.data ?? [];
+  const contacts = useMemo(() => contactsQuery.data ?? [], [contactsQuery.data]);
   const organizations = organizationsQuery.data ?? [];
-  const deals = dealsQuery.data ?? [];
 
   const counts = useMemo(() => {
     const result: Record<string, number> = { all: contacts.length };
@@ -46,8 +39,12 @@ export default function Contacts() {
   }
 
   async function submit(values: {
-    name: string; email?: string; phone?: string; job_title?: string;
-    organization_id?: string; status: ContactStatus;
+    name: string;
+    email?: string;
+    phone?: string;
+    job_title?: string;
+    organization_id?: string;
+    status: ContactStatus;
   }) {
     const payload = {
       name: values.name,
@@ -71,28 +68,32 @@ export default function Contacts() {
     dealsQuery.refetch();
   }
 
-  const columns = [
+  const columns: ColumnDef<Contact, unknown>[] = [
     {
       accessorKey: "name",
       header: "Name",
-      cell: ({ row }: any) => (
-        <Link className="cell-link" to={`/contacts/${row.original.id}`}>{row.original.name}</Link>
+      cell: ({ row }: { row: { original: Contact } }) => (
+        <Link className="cell-link" to={`/contacts/${row.original.id}`}>
+          {row.original.name}
+        </Link>
       ),
     },
     {
       accessorKey: "status",
       header: "Status",
-      cell: ({ row }: any) => <span className={`pill pill-${row.original.status}`}>{row.original.status}</span>,
+      cell: ({ row }: { row: { original: Contact } }) => (
+        <span className={`pill pill-${row.original.status}`}>{row.original.status}</span>
+      ),
     },
     {
       accessorKey: "organization_id",
       header: "Organization",
-      cell: ({ row }: any) => orgName(row.original.organization_id),
+      cell: ({ row }: { row: { original: Contact } }) => orgName(row.original.organization_id),
     },
     { accessorKey: "job_title", header: "Job title" },
     { accessorKey: "email", header: "Email" },
     { accessorKey: "phone", header: "Phone" },
-  ] as any;
+  ];
 
   const filterOptions = [
     { value: "all", label: "All", count: counts.all },
@@ -109,8 +110,14 @@ export default function Contacts() {
         columns={columns}
         data={contacts}
         getRowId={(row) => String(row.id)}
-        onAdd={() => { setEditing(null); setFormOpen(true); }}
-        onEdit={(contact) => { setEditing(contact); setFormOpen(true); }}
+        onAdd={() => {
+          setEditing(null);
+          setFormOpen(true);
+        }}
+        onEdit={(contact) => {
+          setEditing(contact);
+          setFormOpen(true);
+        }}
         onDelete={remove}
         deletePreview={preview}
         getDeleteLabel={(contact) => contact.name}
@@ -131,7 +138,10 @@ export default function Contacts() {
           contact={editing ?? undefined}
           organizations={organizations.map((org) => ({ id: org.id, name: org.name }))}
           onSubmit={submit}
-          onCancel={() => { setFormOpen(false); setEditing(null); }}
+          onCancel={() => {
+            setFormOpen(false);
+            setEditing(null);
+          }}
         />
       </Modal>
     </>

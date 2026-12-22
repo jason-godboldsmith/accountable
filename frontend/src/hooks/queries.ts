@@ -19,7 +19,10 @@ export function useOrganization(id: number | undefined) {
 }
 
 export function useContacts(status?: string) {
-  return useQuery({ queryKey: ["contacts", status ?? "all"], queryFn: () => api.contacts.list(status) });
+  return useQuery({
+    queryKey: ["contacts", status ?? "all"],
+    queryFn: () => api.contacts.list(status),
+  });
 }
 
 export function useContact(id: number | undefined) {

@@ -1,6 +1,14 @@
 import { useState } from "react";
 import {
-  ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar,
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  BarChart,
+  Bar,
 } from "recharts";
 import { useDashboard } from "../hooks/queries";
 import { money, moneyShort, percent } from "../lib/format";
@@ -34,10 +42,12 @@ export default function Dashboard() {
 
   const won = data.won;
   const open = data.open;
-  const chartPoints = data.won_chart.points.map((point: { week_start?: string; month?: string; value: number }) => ({
-    label: point.week_start ?? point.month ?? "",
-    value: point.value,
-  }));
+  const chartPoints = data.won_chart.points.map(
+    (point: { week_start?: string; month?: string; value: number }) => ({
+      label: point.week_start ?? point.month ?? "",
+      value: point.value,
+    })
+  );
 
   return (
     <div className="dashboard">
@@ -76,7 +86,9 @@ export default function Dashboard() {
               <div className="tile">
                 <span className="label">Revenue won</span>
                 <span className="value">{money(won.revenue_won)}</span>
-                <span className="sub">{won.start} – {won.end}</span>
+                <span className="sub">
+                  {won.start} – {won.end}
+                </span>
               </div>
               <div className="tile">
                 <span className="label">Deals won</span>
@@ -86,7 +98,9 @@ export default function Dashboard() {
               <div className="tile">
                 <span className="label">Win rate</span>
                 <span className="value">{won.win_rate === null ? "–" : percent(won.win_rate)}</span>
-                <span className="sub">{won.deals_won} won, {won.deals_lost} lost</span>
+                <span className="sub">
+                  {won.deals_won} won, {won.deals_lost} lost
+                </span>
               </div>
             </div>
             <div className="split">
@@ -125,7 +139,9 @@ export default function Dashboard() {
                   <div className="row" key={row.stage}>
                     <div className="name">
                       {row.stage}
-                      <span className="meta">{row.count} deals · {row.usual_probability}%</span>
+                      <span className="meta">
+                        {row.count} deals · {row.usual_probability}%
+                      </span>
                     </div>
                     <div className="track">
                       <div
@@ -164,7 +180,11 @@ function Chart({ data, type }: { data: { label: string; value: number }[]; type:
           <LineChart data={data}>
             <CartesianGrid stroke="#e4ebed" vertical={false} />
             <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#4f6d77" }} minTickGap={20} />
-            <YAxis tick={{ fontSize: 10, fill: "#4f6d77" }} tickFormatter={(v) => moneyShort(v)} width={48} />
+            <YAxis
+              tick={{ fontSize: 10, fill: "#4f6d77" }}
+              tickFormatter={(v) => moneyShort(v)}
+              width={48}
+            />
             <Tooltip formatter={(value) => money(Number(value))} />
             <Line type="monotone" dataKey="value" stroke="#05775a" strokeWidth={2.5} dot={false} />
           </LineChart>
@@ -172,7 +192,11 @@ function Chart({ data, type }: { data: { label: string; value: number }[]; type:
           <BarChart data={data}>
             <CartesianGrid stroke="#e4ebed" vertical={false} />
             <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#4f6d77" }} minTickGap={20} />
-            <YAxis tick={{ fontSize: 10, fill: "#4f6d77" }} tickFormatter={(v) => moneyShort(v)} width={48} />
+            <YAxis
+              tick={{ fontSize: 10, fill: "#4f6d77" }}
+              tickFormatter={(v) => moneyShort(v)}
+              width={48}
+            />
             <Tooltip formatter={(value) => money(Number(value))} />
             <Bar dataKey="value" fill="#073b4c" radius={3} />
           </BarChart>
@@ -182,7 +206,11 @@ function Chart({ data, type }: { data: { label: string; value: number }[]; type:
   );
 }
 
-function FollowUps({ data, range, onChange }: {
+function FollowUps({
+  data,
+  range,
+  onChange,
+}: {
   data: DashboardData["follow_ups"];
   range: string;
   onChange: (value: string) => void;
@@ -206,7 +234,7 @@ function FollowUps({ data, range, onChange }: {
           ))}
         </div>
       </div>
-      {(overdue.length > 0) && (
+      {overdue.length > 0 && (
         <>
           <h3 className="list-head overdue">Overdue</h3>
           <FollowUpRows items={overdue} />
@@ -232,7 +260,11 @@ function FollowUpRows({ items }: { items: DashboardData["follow_ups"] }) {
             </span>
           </span>
           <span className={`chip ${item.overdue ? "overdue" : item.today ? "today" : "soon"}`}>
-            {item.overdue ? `${Math.abs(item.days)} days` : item.today ? "Today" : item.follow_up_date.slice(5)}
+            {item.overdue
+              ? `${Math.abs(item.days)} days`
+              : item.today
+                ? "Today"
+                : item.follow_up_date.slice(5)}
           </span>
         </li>
       ))}
@@ -241,7 +273,12 @@ function FollowUpRows({ items }: { items: DashboardData["follow_ups"] }) {
 }
 
 function RecentActivity({ entries }: { entries: DashboardData["recent_activity"] }) {
-  if (entries.length === 0) return <section className="panel"><p className="empty">No recent activity.</p></section>;
+  if (entries.length === 0)
+    return (
+      <section className="panel">
+        <p className="empty">No recent activity.</p>
+      </section>
+    );
   return (
     <section className="panel recent">
       <h2>Recent activity</h2>
@@ -251,10 +288,14 @@ function RecentActivity({ entries }: { entries: DashboardData["recent_activity"]
             const a = entry.activity;
             return (
               <li key={`a-${a.id}-${index}`}>
-                <span className="activity-icon" aria-hidden="true">{a.type === "call" ? "☎" : a.type === "email" ? "✉" : "●"}</span>
+                <span className="activity-icon" aria-hidden="true">
+                  {a.type === "call" ? "☎" : a.type === "email" ? "✉" : "●"}
+                </span>
                 <span>
                   <span className="activity-desc">{a.description}</span>
-                  <span className="activity-meta">{a.deal_id ? `on deal: ${a.deal_id}` : ""} · {entry.at.slice(5, 16)}</span>
+                  <span className="activity-meta">
+                    {a.deal_id ? `on deal: ${a.deal_id}` : ""} · {entry.at.slice(5, 16)}
+                  </span>
                 </span>
               </li>
             );
@@ -263,10 +304,16 @@ function RecentActivity({ entries }: { entries: DashboardData["recent_activity"]
           if (!c) return null;
           return (
             <li key={`c-${c.id}-${index}`}>
-              <span className="activity-icon move" aria-hidden="true">→</span>
+              <span className="activity-icon move" aria-hidden="true">
+                →
+              </span>
               <span>
-                <span className="activity-desc">Moved from {c.from_stage} to {c.to_stage}</span>
-                <span className="activity-meta">on deal: {c.deal_id} · {entry.at.slice(5, 16)}</span>
+                <span className="activity-desc">
+                  Moved from {c.from_stage} to {c.to_stage}
+                </span>
+                <span className="activity-meta">
+                  on deal: {c.deal_id} · {entry.at.slice(5, 16)}
+                </span>
               </span>
             </li>
           );
@@ -278,5 +325,12 @@ function RecentActivity({ entries }: { entries: DashboardData["recent_activity"]
 
 function formatToday(iso: string): string {
   const date = new Date(iso + "T00:00:00");
-  return date.toLocaleDateString("en-GB", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }).toUpperCase();
+  return date
+    .toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    })
+    .toUpperCase();
 }

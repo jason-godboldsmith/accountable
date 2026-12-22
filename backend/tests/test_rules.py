@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date
 
 import pytest
 from sqlalchemy import inspect, select
 
 from app import models, rules, seed
 from app.db import create_schema, make_engine
-from app.rows import Deal, Contact, Organization
+from app.rows import Deal, Contact
 
 
 class MemoryStore:
@@ -148,9 +147,15 @@ def test_seed_counts_and_coverage(db):
 
 def rules_deal(row) -> Deal:
     return Deal(
-        id=row.id, name=row.name, organization_id=row.organization_id,
-        main_contact_id=row.main_contact_id, stage=row.stage, value=row.value,
-        probability=row.probability, close_date=row.close_date, position=row.position,
+        id=row.id,
+        name=row.name,
+        organization_id=row.organization_id,
+        main_contact_id=row.main_contact_id,
+        stage=row.stage,
+        value=row.value,
+        probability=row.probability,
+        close_date=row.close_date,
+        position=row.position,
     )
 
 
@@ -167,9 +172,15 @@ def test_seed_is_repeatable(db):
 def test_change_stage_applies_side_effects():
     contact = Contact(id=1, name="Jane Park", status="qualified", organization_id=1)
     deal = Deal(
-        id=10, name="Renewal", organization_id=1, main_contact_id=contact.id,
-        stage="proposal", value=1000, probability=50,
-        close_date=date(2026, 1, 1), position=0,
+        id=10,
+        name="Renewal",
+        organization_id=1,
+        main_contact_id=contact.id,
+        stage="proposal",
+        value=1000,
+        probability=50,
+        close_date=date(2026, 1, 1),
+        position=0,
     )
     store = MemoryStore([deal], [contact])
 
@@ -184,9 +195,15 @@ def test_change_stage_applies_side_effects():
 def test_change_stage_lost_keeps_contact():
     contact = Contact(id=1, name="Jane Park", status="customer", organization_id=1)
     deal = Deal(
-        id=10, name="Renewal", organization_id=1, main_contact_id=contact.id,
-        stage="negotiation", value=1000, probability=75,
-        close_date=date(2026, 1, 1), position=0,
+        id=10,
+        name="Renewal",
+        organization_id=1,
+        main_contact_id=contact.id,
+        stage="negotiation",
+        value=1000,
+        probability=75,
+        close_date=date(2026, 1, 1),
+        position=0,
     )
     store = MemoryStore([deal], [contact])
 
@@ -201,8 +218,15 @@ def test_reopen_keeps_close_date_and_status():
     contact = Contact(id=1, name="Jane Park", status="customer", organization_id=1)
     old_close = date(2026, 5, 1)
     deal = Deal(
-        id=10, name="Renewal", organization_id=1, main_contact_id=contact.id,
-        stage="won", value=1000, probability=100, close_date=old_close, position=0,
+        id=10,
+        name="Renewal",
+        organization_id=1,
+        main_contact_id=contact.id,
+        stage="won",
+        value=1000,
+        probability=100,
+        close_date=old_close,
+        position=0,
     )
     store = MemoryStore([deal], [contact])
 
@@ -223,8 +247,11 @@ def test_set_by_hand_and_expected_revenue():
 
 def test_late_rule():
     deal = Deal(
-        stage="negotiation", value=100, probability=50,
-        close_date=date(2026, 1, 1), position=0,
+        stage="negotiation",
+        value=100,
+        probability=50,
+        close_date=date(2026, 1, 1),
+        position=0,
     )
     today_ = date(2026, 1, 10)
     assert rules.is_late(deal, today_) is True

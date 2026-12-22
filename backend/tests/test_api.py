@@ -10,7 +10,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app import models, seed
 from app.db import create_schema
 from app.main import app, get_session
 
@@ -107,8 +106,16 @@ def test_contacts_filter_by_status(client):
 
 def test_deals_list_sorted_by_close_date_with_undated_last(client):
     org = _org(client)
-    _deal(client, org["id"], stage="new", value=100, close_date=str(date.today() + timedelta(days=10)))
-    _deal(client, org["id"], stage="qualified", value=200, close_date=str(date.today() + timedelta(days=5)))
+    _deal(
+        client, org["id"], stage="new", value=100, close_date=str(date.today() + timedelta(days=10))
+    )
+    _deal(
+        client,
+        org["id"],
+        stage="qualified",
+        value=200,
+        close_date=str(date.today() + timedelta(days=5)),
+    )
     _deal(client, org["id"], stage="negotiation", value=300, close_date=None)
     data = client.get("/api/deals").json()
     assert data[0]["close_date"] == str(date.today() + timedelta(days=5))
@@ -119,7 +126,9 @@ def test_move_changes_stage_probability_and_logs(client):
     org = _org(client)
     contact = _contact(client, org["id"])
     deal = _deal(client, org["id"], contact["id"], stage="proposal", value=1000)
-    data = client.post(f"/api/deals/{deal['id']}/move", json={"stage": "negotiation", "index": 0}).json()
+    data = client.post(
+        f"/api/deals/{deal['id']}/move", json={"stage": "negotiation", "index": 0}
+    ).json()
     assert data["stage"] == "negotiation"
     assert data["probability"] == 75
     assert len(data["stage_changes"]) == 1
@@ -155,7 +164,9 @@ def test_hand_probability_survives_edit_but_not_move(client):
     assert deal["set_by_hand"] is True
     edited = client.patch(f"/api/deals/{deal['id']}", json={"value": 2000}).json()
     assert edited["probability"] == 35
-    moved = client.post(f"/api/deals/{deal['id']}/move", json={"stage": "negotiation", "index": 0}).json()
+    moved = client.post(
+        f"/api/deals/{deal['id']}/move", json={"stage": "negotiation", "index": 0}
+    ).json()
     assert moved["probability"] == 75
     assert moved["set_by_hand"] is False
 
@@ -182,15 +193,23 @@ def test_activity_and_timeline(client):
     deal = _deal(client, org["id"], contact["id"])
     created = client.post(
         "/api/activities",
-        json={"description": "Called about the roof", "deal_id": deal["id"], "contact_id": contact["id"]},
+        json={
+            "description": "Called about the roof",
+            "deal_id": deal["id"],
+            "contact_id": contact["id"],
+        },
     ).json()
     assert created["deal_id"] == deal["id"]
 
     deal_timeline = client.get(f"/api/deals/{deal['id']}/timeline").json()
-    assert any(e["kind"] == "activity" and e["activity"]["id"] == created["id"] for e in deal_timeline)
+    assert any(
+        e["kind"] == "activity" and e["activity"]["id"] == created["id"] for e in deal_timeline
+    )
 
     contact_timeline = client.get(f"/api/contacts/{contact['id']}/timeline").json()
-    assert any(e["kind"] == "activity" and e["activity"]["id"] == created["id"] for e in contact_timeline)
+    assert any(
+        e["kind"] == "activity" and e["activity"]["id"] == created["id"] for e in contact_timeline
+    )
 
 
 def test_follow_up_can_be_marked_done_and_snoozed(client):
@@ -235,7 +254,7 @@ def test_delete_keeps_links_and_counts(client):
 def test_dashboard_figures_match_data(client):
     org = _org(client)
     contact = _contact(client, org["id"])
-    deal = _deal(client, org["id"], contact["id"], stage="won", value=10000)
+    _deal(client, org["id"], contact["id"], stage="won", value=10000)
     data = client.get("/api/dashboard").json()
     assert data["today"]
     assert data["won"]["deals_won"] >= 1

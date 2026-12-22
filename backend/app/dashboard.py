@@ -6,12 +6,11 @@ from calendar import monthrange
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import models, rules, rows
 
-from . import activities as activities_service
 
 LONDON = ZoneInfo("Europe/London")
 PERIODS = ["qtd", "ytd", "last_quarter", "last_year"]
@@ -76,10 +75,7 @@ def _weekly_points(start: date, end: date, per_day: dict[date, int]) -> list[dic
     current = start - timedelta(days=start.weekday())
     while current <= end:
         week_end = min(current + timedelta(days=6), end)
-        total = sum(
-            value for day, value in per_day.items()
-            if current <= day <= week_end
-        )
+        total = sum(value for day, value in per_day.items() if current <= day <= week_end)
         points.append({"week_start": current.isoformat(), "value": total})
         current += timedelta(days=7)
     return points
@@ -91,10 +87,7 @@ def _monthly_points(start: date, end: date, per_day: dict[date, int]) -> list[di
     while current <= end:
         month_end = date(current.year, current.month, monthrange(current.year, current.month)[1])
         month_end = min(month_end, end)
-        total = sum(
-            value for day, value in per_day.items()
-            if current <= day <= month_end
-        )
+        total = sum(value for day, value in per_day.items() if current <= day <= month_end)
         points.append({"month": current.isoformat(), "value": total})
         if current.month == 12:
             current = date(current.year + 1, 1, 1)
@@ -152,9 +145,7 @@ def _funnel(session: Session, today_: date) -> list[dict]:
                 "count": len(stage_deals),
                 "usual_probability": rules.USUAL_PROBABILITY[stage],
                 "value": stage_value,
-                "expected_revenue": sum(
-                    round(d.value * d.probability / 100) for d in stage_deals
-                ),
+                "expected_revenue": sum(round(d.value * d.probability / 100) for d in stage_deals),
                 "share": (stage_value / max_value) if max_value else 0,
             }
         )
@@ -168,25 +159,36 @@ def _recent_activity(session: Session, limit: int = 10) -> list[dict]:
     changes = session.execute(
         select(models.stage_changes).order_by(models.stage_changes.c.changed_at.desc()).limit(limit)
     ).all()
-    entries = [
-        {"kind": "activity", "at": a.occurred_at, "activity": {
-            "id": a.id, "type": a.type, "description": a.description,
-            "deal_id": a.deal_id, "contact_id": a.contact_id,
-        }}
+    entries: list[dict] = [
+        {
+            "kind": "activity",
+            "at": a.occurred_at,
+            "activity": {
+                "id": a.id,
+                "type": a.type,
+                "description": a.description,
+                "deal_id": a.deal_id,
+                "contact_id": a.contact_id,
+            },
+        }
         for a in activities
     ] + [
-        {"kind": "stage_change", "at": s.changed_at, "stage_change": {
-            "id": s.id, "deal_id": s.deal_id,
-            "from_stage": s.from_stage, "to_stage": s.to_stage,
-        }}
+        {
+            "kind": "stage_change",
+            "at": s.changed_at,
+            "stage_change": {
+                "id": s.id,
+                "deal_id": s.deal_id,
+                "from_stage": s.from_stage,
+                "to_stage": s.to_stage,
+            },
+        }
         for s in changes
     ]
     return sorted(entries, key=lambda e: e["at"], reverse=True)[:limit]
 
 
-def _follow_ups(
-    session: Session, today_: date, range_: str
-) -> list[dict]:
+def _follow_ups(session: Session, today_: date, range_: str) -> list[dict]:
     if range_ == "week":
         end = today_ + timedelta(days=(6 - today_.weekday()))
     elif range_ == "month":
@@ -205,8 +207,7 @@ def _follow_ups(
         .order_by(models.activities.c.follow_up_date)
     ).all()
     deals = {
-        row.id: row.name
-        for row in session.execute(select(models.deals.c.id, models.deals.c.name))
+        row.id: row.name for row in session.execute(select(models.deals.c.id, models.deals.c.name))
     }
     contacts = {
         row.id: row.name

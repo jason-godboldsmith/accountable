@@ -81,8 +81,12 @@ export function ActivityForm({ initial, onSubmit, onCancel }: ActivityFormProps)
         <input className="input" type="date" {...form.register("follow_up_date")} />
       </Field>
       <div className="form-actions">
-        <button type="button" className="btn ghost" onClick={onCancel}>Cancel</button>
-        <button type="submit" className="btn">Save</button>
+        <button type="button" className="btn ghost" onClick={onCancel}>
+          Cancel
+        </button>
+        <button type="submit" className="btn">
+          Save
+        </button>
       </div>
     </form>
   );

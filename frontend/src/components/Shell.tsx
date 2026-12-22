@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import {
-  LayoutDashboard,
-  Kanban,
-  CircleDollarSign,
-  Users,
-  Building2,
-} from "lucide-react";
+import { LayoutDashboard, Kanban, CircleDollarSign, Users, Building2 } from "lucide-react";
 
 const links = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -37,7 +31,7 @@ export default function Shell() {
   const current = links.find((link) =>
     link.to === "/dashboard"
       ? location.pathname === "/dashboard"
-      : location.pathname.startsWith(link.to),
+      : location.pathname.startsWith(link.to)
   );
 
   return (
@@ -68,7 +62,8 @@ export default function Shell() {
       <div className="content">
         {offline && (
           <div className="banner" role="alert">
-            Can't reach Accountable. Check that <code>npm run dev</code> is still running, then refresh.
+            Can't reach Accountable. Check that <code>npm run dev</code> is still running, then
+            refresh.
           </div>
         )}
         <Outlet />

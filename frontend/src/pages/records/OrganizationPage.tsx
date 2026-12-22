@@ -3,8 +3,8 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useOrganization, useOrganizations, useContacts, useDeals } from "../../hooks/queries";
 import { Modal } from "../../components/Modal";
 import { OrgForm } from "../../components/forms/OrgForm";
+import type { OrgFormValues } from "../../components/forms/OrgForm";
 import { money } from "../../lib/format";
-import type { Organization } from "../../api/types";
 
 export default function OrganizationPage() {
   const { id } = useParams();
@@ -25,14 +25,16 @@ export default function OrganizationPage() {
   const deals = (dealsQuery.data ?? []).filter((deal) => deal.organization_id === org.id);
   const openDeals = deals.filter((deal) => deal.stage !== "won" && deal.stage !== "lost");
   const openValue = openDeals.reduce((sum, deal) => sum + deal.value, 0);
-  const wonValue = deals.filter((deal) => deal.stage === "won").reduce((sum, deal) => sum + deal.value, 0);
+  const wonValue = deals
+    .filter((deal) => deal.stage === "won")
+    .reduce((sum, deal) => sum + deal.value, 0);
 
   async function remove() {
     await fetch(`/api/organizations/${org.id}`, { method: "DELETE" });
     navigate("/organizations");
   }
 
-  async function submit(values: any) {
+  async function submit(values: OrgFormValues) {
     await fetch(`/api/organizations/${org.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -50,13 +52,21 @@ export default function OrganizationPage() {
           <h1>{org.name}</h1>
           <div className="record-meta">
             {org.industry && <span>{org.industry}</span>}
-            {org.website && <a href={org.website} rel="noreferrer">{org.website}</a>}
+            {org.website && (
+              <a href={org.website} rel="noreferrer">
+                {org.website}
+              </a>
+            )}
           </div>
           {org.notes && <p className="record-notes">{org.notes}</p>}
         </div>
         <div className="record-actions">
-          <button className="btn ghost" onClick={() => setEditOpen(true)}>Edit</button>
-          <button className="btn danger" onClick={() => setConfirmOpen(true)}>Delete</button>
+          <button className="btn ghost" onClick={() => setEditOpen(true)}>
+            Edit
+          </button>
+          <button className="btn danger" onClick={() => setConfirmOpen(true)}>
+            Delete
+          </button>
         </div>
       </header>
 
@@ -96,19 +106,24 @@ export default function OrganizationPage() {
       </section>
 
       <Modal open={editOpen} onOpenChange={setEditOpen} title="Edit organization">
-        <OrgForm
-          organization={org}
-          onSubmit={submit}
-          onCancel={() => setEditOpen(false)}
-        />
+        <OrgForm organization={org} onSubmit={submit} onCancel={() => setEditOpen(false)} />
       </Modal>
 
-      <Modal open={confirmOpen} onOpenChange={setConfirmOpen} title={`Delete ${org.name}?`} footer={
-        <>
-          <button className="btn ghost" onClick={() => setConfirmOpen(false)}>Cancel</button>
-          <button className="btn danger" onClick={remove}>Delete organization</button>
-        </>
-      }>
+      <Modal
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title={`Delete ${org.name}?`}
+        footer={
+          <>
+            <button className="btn ghost" onClick={() => setConfirmOpen(false)}>
+              Cancel
+            </button>
+            <button className="btn danger" onClick={remove}>
+              Delete organization
+            </button>
+          </>
+        }
+      >
         <p>Its contacts and deals will be kept, with no organization. This can't be undone.</p>
       </Modal>
     </div>

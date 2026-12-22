@@ -10,11 +10,10 @@ implements that store on top of the database, so the rules stay free of SQL.
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from typing import Protocol
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from . import models, rows
 
@@ -64,9 +63,10 @@ def is_late(deal: rows.Deal, today_: date | None = None) -> bool:
 
 
 def days_late(deal: rows.Deal, today_: date | None = None) -> int:
-    if not is_late(deal, today_):
+    close_date = deal.close_date
+    if deal.stage not in OPEN_STAGES or close_date is None:
         return 0
-    return (today_ or today() - timedelta(0)) - deal.close_date if False else ((today_ or today()) - deal.close_date).days
+    return ((today_ or today()) - close_date).days
 
 
 def set_by_hand(deal: rows.Deal) -> bool:
@@ -96,16 +96,20 @@ def change_stage(
     deal.probability = USUAL_PROBABILITY[new_stage]
     deal.updated_at = at
 
-    store.add_stage_change(deal.id, old_stage, new_stage, at)
+    deal_id = deal.id
+    assert deal_id is not None
+    store.add_stage_change(deal_id, old_stage, new_stage, at)
 
     if new_stage in ("won", "lost"):
         deal.close_date = at.date()
 
-    if new_stage == "won" and deal.main_contact_id is not None:
-        contact = store.get_contact(deal.main_contact_id)
-        if contact is not None and contact.status != "customer":
-            contact.status = "customer"
-            contact.updated_at = at
+    if new_stage == "won":
+        main_contact_id = deal.main_contact_id
+        if main_contact_id is not None:
+            contact = store.get_contact(main_contact_id)
+            if contact is not None and contact.status != "customer":
+                contact.status = "customer"
+                contact.updated_at = at
 
     return deal
 
@@ -161,4 +165,8 @@ def delete_preview(
         deleted.append("deal")
     else:
         raise ValueError("Nothing to delete")
-    return {"kept": kept, "deleted": deleted, "counts": {"kept": len(kept), "deleted": len(deleted)}}
+    return {
+        "kept": kept,
+        "deleted": deleted,
+        "counts": {"kept": len(kept), "deleted": len(deleted)},
+    }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
@@ -70,3 +71,8 @@ def get_row(session, table, record_id) -> Row | None:
 
     row = session.execute(select(table).where(table.c.id == record_id)).mappings().first()
     return Row(row) if row is not None else None
+
+
+def inserted_id(result: Any) -> Any:
+    """Return the primary key of a just-inserted row (Core does not type it)."""
+    return result.inserted_primary_key[0]
