@@ -47,5 +47,5 @@
 
 **Stage change.** The app records one each time a deal changes stage: the deal, the old stage, the new stage and when. It cannot be edited.
 
-Every record keeps the time it was created and last updated.
+Every record keeps the time it was created and last updated, and records who added it and who last changed it.
 

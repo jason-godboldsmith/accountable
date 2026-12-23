@@ -4,6 +4,7 @@
   - At the top, a 40px Sea Green square with a Midnight "A", for Accountable.
   - Each page is an icon with a short label under it, in Sea Mist: Dashboard, Pipeline, Deals, Contacts and Orgs. "Orgs" is short for Organizations, and the full name shows on hover and to screen readers.
   - The current page is a Sea Green rounded square with a Midnight icon and label.
+- **Top bar:** a bar across the top of the content area holding the global search box (finds any organization, contact or deal, ignoring case) and, at the right, a menu under the user's initials. The menu holds the theme choice (light, dark or system) and sign out.
 - **Navigation order:** daily use, as above. Icons come from lucide.
 - **Content:** 24px padding at the sides. Each page opens with a header row: the title on the left, its actions on the right. There is no top bar.
 

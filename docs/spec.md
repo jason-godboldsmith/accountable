@@ -4,6 +4,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 ## Index
 
+- `docs/specs/auth.md` — sign-in, Supabase, attribution, deploy
 - `docs/specs/problem.md` — problem, user and where it runs
 - `docs/specs/five-sections.md` — the five sections
 - `docs/specs/records.md` — record definitions
