@@ -16,6 +16,7 @@
 
 ## TypeScript Standards
 - **Tooling:** Assume `strict: true` in `tsconfig.json`. Match the repo's existing package manager (`npm`, `pnpm`, or `bun`) and linter/formatter (`eslint`/`prettier` or `biome`).
+- **Colors:** All color values live as tokens in `frontend/src/styles/tokens.css` only. No hardcoded hex colors in any other `.ts`, `.tsx`, or `.css` file, so light and dark modes can share one token set.
 - **Typing:** Avoid `any`; use `unknown` and narrow types explicitly. Prefer `interface` for extensible object shapes and `type` for unions/intersections. Do not use non-null assertions (`!`) without a guard.
 - **Validation:** Validate all external data (API responses, env vars, tool outputs) at runtime using `zod` (or the repo's schema library) rather than relying on `as` type casts.
 - **Async & errors:** Always handle rejected promises (`try/catch` around `await` or explicit `.catch()`). Use explicit return types on exported functions.
