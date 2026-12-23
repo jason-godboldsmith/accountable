@@ -27,10 +27,10 @@ const FOLLOW_UP_RANGES = [
 ];
 
 const STAGE_COLORS: Record<string, string> = {
-  new: "#06d6a0",
-  qualified: "#ffc145",
-  proposal: "#f78c6b",
-  negotiation: "#118ab2",
+  new: "var(--sea)",
+  qualified: "var(--marigold)",
+  proposal: "var(--coral)",
+  negotiation: "var(--cerulean)",
 };
 
 export default function Dashboard() {
@@ -148,7 +148,7 @@ export default function Dashboard() {
                         className="fill"
                         style={{
                           width: `${Math.max(row.share * 100, 2)}%`,
-                          background: STAGE_COLORS[row.stage] ?? "#06d6a0",
+                          background: STAGE_COLORS[row.stage] ?? "var(--sea)",
                         }}
                       />
                     </div>

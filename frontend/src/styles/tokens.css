@@ -19,6 +19,12 @@
   --sidebar: #073b4c;
   --sidebar-hover: #0f4a5c;
   --banner-bg: #fbe3e9;
+  --white: #ffffff;
+  --table-header-bg: #f7f9f9;
+  --table-row-bg: #fafcfc;
+  --timeline-call-bg: #d9e8f0;
+  --timeline-email-bg: #e6e0f0;
+  --timeline-move-bg: #d9f5ec;
   --radius: 8px;
   --panel-radius: 12px;
   font-family: "Instrument Sans", system-ui, sans-serif;
@@ -48,6 +54,12 @@
   --sidebar: #073b4c;
   --sidebar-hover: #0f4a5c;
   --banner-bg: #3a1a24;
+  --white: #ffffff;
+  --table-header-bg: #1a3a45;
+  --table-row-bg: #0a2d3a;
+  --timeline-call-bg: #0a2d3a;
+  --timeline-email-bg: #0a2d3a;
+  --timeline-move-bg: #0a2d3a;
   color: var(--ink);
   background-color: var(--page);
 }

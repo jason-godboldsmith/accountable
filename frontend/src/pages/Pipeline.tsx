@@ -34,12 +34,12 @@ const COLUMNS: { stage: Stage; label: string }[] = [
 ];
 
 const STAGE_BG: Record<Stage, string> = {
-  new: "#06d6a0",
-  qualified: "#ffc145",
-  proposal: "#f78c6b",
-  negotiation: "#118ab2",
-  won: "#073b4c",
-  lost: "#cdd8db",
+  new: "var(--sea)",
+  qualified: "var(--marigold)",
+  proposal: "var(--coral)",
+  negotiation: "var(--cerulean)",
+  won: "var(--ink)",
+  lost: "var(--mist)",
 };
 
 export default function Pipeline() {
