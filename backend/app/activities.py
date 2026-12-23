@@ -30,12 +30,14 @@ def _activity_dict(session: Session, activity) -> dict:
         "deal_id": activity.deal_id,
         "contact_id": activity.contact_id,
         "contact_name": contact.name if contact else None,
+        "created_by": activity.created_by,
+        "updated_by": activity.updated_by,
         "created_at": activity.created_at,
         "updated_at": activity.updated_at,
     }
 
 
-def create_activity(session: Session, payload: dict) -> dict:
+def create_activity(session: Session, payload: dict, user: str | None = None) -> dict:
     deal_id = payload.get("deal_id")
     if deal_id is None or get_row(session, models.deals, deal_id) is None:
         raise ValueError("An activity must be linked to a deal")
@@ -56,6 +58,8 @@ def create_activity(session: Session, payload: dict) -> dict:
             follow_up_done=False,
             deal_id=deal_id,
             contact_id=contact_id,
+            created_by=user,
+            updated_by=user,
             created_at=now,
             updated_at=now,
         )
@@ -66,7 +70,9 @@ def create_activity(session: Session, payload: dict) -> dict:
     )
 
 
-def update_activity(session: Session, activity_id: int, payload: dict) -> dict | None:
+def update_activity(
+    session: Session, activity_id: int, payload: dict, user: str | None = None
+) -> dict | None:
     activity = cast(rows.Activity, get_row(session, models.activities, activity_id))
     if activity is None:
         return None
@@ -83,6 +89,8 @@ def update_activity(session: Session, activity_id: int, payload: dict) -> dict |
     if "contact_id" in payload:
         activity.contact_id = payload["contact_id"]
     activity.updated_at = _now()
+    if user is not None:
+        activity.updated_by = user
     session.flush()
     return _activity_dict(session, activity)
 

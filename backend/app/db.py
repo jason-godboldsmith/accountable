@@ -1,4 +1,10 @@
-"""SQLite connection and schema creation for Accountable."""
+"""Database connection and schema creation for Accountable.
+
+Honours DATABASE_URL for Postgres (Supabase) in production and tests. Tests
+always run on their own SQLite database: set ACCOUNTABLE_TEST=1 to force
+SQLite regardless of DATABASE_URL, so CI needs no secrets and never touches
+Supabase.
+"""
 
 from __future__ import annotations
 
@@ -14,9 +20,18 @@ DEFAULT_DB_PATH = ROOT / "data" / "accountable.db"
 
 
 def database_url() -> str:
-    """Return the database URL, honouring DATABASE_URL and ACCOUNTABLE_DB."""
-    import os
+    """Return the database URL.
 
+    ACCOUNTABLE_TEST forces the local SQLite database so tests never touch
+    Supabase, even when DATABASE_URL is set in the environment.
+    """
+    if os.environ.get("ACCOUNTABLE_TEST"):
+        value = os.environ.get("ACCOUNTABLE_DB")
+        if not value:
+            return f"sqlite:///{DEFAULT_DB_PATH}"
+        if value.startswith("sqlite") or "://" in value:
+            return value
+        return f"sqlite:///{value}"
     env = os.environ.get("DATABASE_URL")
     if env:
         return env
@@ -33,6 +48,7 @@ def make_engine(url: str | None = None) -> Engine:
     engine = create_engine(target_url, future=True)
 
     if target_url.startswith("sqlite"):
+
         @event.listens_for(engine, "connect")
         def _sqlite_foreign_keys(dbapi_connection, _record):
             cursor = dbapi_connection.cursor()

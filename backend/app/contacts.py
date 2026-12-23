@@ -25,6 +25,8 @@ def _contact_dict(row) -> dict:
         "job_title": row.job_title,
         "organization_id": row.organization_id,
         "status": row.status,
+        "created_by": row.created_by,
+        "updated_by": row.updated_by,
         "created_at": row.created_at,
         "updated_at": row.updated_at,
     }
@@ -65,7 +67,7 @@ def get_contact(session: Session, contact_id: int) -> dict | None:
     return data
 
 
-def create_contact(session: Session, payload: dict) -> dict:
+def create_contact(session: Session, payload: dict, user: str | None = None) -> dict:
     now = _now()
     result: Any = session.execute(
         models.contacts.insert().values(
@@ -75,6 +77,8 @@ def create_contact(session: Session, payload: dict) -> dict:
             job_title=payload.get("job_title"),
             organization_id=payload.get("organization_id"),
             status=payload.get("status", "lead"),
+            created_by=user,
+            updated_by=user,
             created_at=now,
             updated_at=now,
         )
@@ -86,7 +90,9 @@ def create_contact(session: Session, payload: dict) -> dict:
     return contact
 
 
-def update_contact(session: Session, contact_id: int, payload: dict) -> dict | None:
+def update_contact(
+    session: Session, contact_id: int, payload: dict, user: str | None = None
+) -> dict | None:
     contact = get_row(session, models.contacts, contact_id)
     if contact is None:
         return None
@@ -94,6 +100,8 @@ def update_contact(session: Session, contact_id: int, payload: dict) -> dict | N
         k: v for k, v in payload.items() if v is not None or k in ("email", "phone", "job_title")
     }
     fields["updated_at"] = _now()
+    if user is not None:
+        fields["updated_by"] = user
     session.execute(
         models.contacts.update().where(models.contacts.c.id == contact_id).values(**fields)
     )

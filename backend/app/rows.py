@@ -60,6 +60,8 @@ class Activity:
     follow_up_done: bool = False
     deal_id: int = 0
     contact_id: Optional[int] = None
+    created_by: Optional[str] = None
+    updated_by: Optional[str] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
 

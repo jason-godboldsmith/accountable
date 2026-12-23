@@ -50,6 +50,8 @@ def _with_counts(session: Session, rows):
                 "website": row.website,
                 "industry": row.industry,
                 "notes": row.notes,
+                "created_by": row.created_by,
+                "updated_by": row.updated_by,
                 "created_at": row.created_at,
                 "updated_at": row.updated_at,
                 "contact_count": contact_counts.get(row.id, 0),
@@ -102,7 +104,7 @@ def get_organization(session: Session, org_id: int) -> dict | None:
     return data
 
 
-def create_organization(session: Session, payload: dict) -> dict:
+def create_organization(session: Session, payload: dict, user: str | None = None) -> dict:
     now = _now()
     result: Any = session.execute(
         models.organizations.insert().values(
@@ -110,6 +112,8 @@ def create_organization(session: Session, payload: dict) -> dict:
             website=payload.get("website"),
             industry=payload.get("industry"),
             notes=payload.get("notes"),
+            created_by=user,
+            updated_by=user,
             created_at=now,
             updated_at=now,
         )
@@ -121,7 +125,9 @@ def create_organization(session: Session, payload: dict) -> dict:
     return organization
 
 
-def update_organization(session: Session, org_id: int, payload: dict) -> dict | None:
+def update_organization(
+    session: Session, org_id: int, payload: dict, user: str | None = None
+) -> dict | None:
     org = get_row(session, models.organizations, org_id)
     if org is None:
         return None
@@ -129,6 +135,8 @@ def update_organization(session: Session, org_id: int, payload: dict) -> dict | 
         k: v for k, v in payload.items() if v is not None or k in ("website", "industry", "notes")
     }
     fields["updated_at"] = _now()
+    if user is not None:
+        fields["updated_by"] = user
     session.execute(
         models.organizations.update().where(models.organizations.c.id == org_id).values(**fields)
     )

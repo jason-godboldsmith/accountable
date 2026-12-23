@@ -4,7 +4,10 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
+from pathlib import Path
+
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session, sessionmaker
 
 from . import activities as activities_service
@@ -264,3 +267,8 @@ def get_dashboard(
         return dashboard_service.dashboard(session, period=period, follow_ups=follow_ups)
     except ValueError as error:
         _handle_validation(error)
+
+
+DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if DIST.exists():
+    app.mount("/", StaticFiles(directory=DIST, html=True), name="static")

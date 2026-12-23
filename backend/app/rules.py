@@ -38,6 +38,7 @@ class Store(Protocol):
         from_stage: str,
         to_stage: str,
         when: datetime,
+        changed_by: str | None = None,
     ) -> None: ...
 
 
@@ -83,6 +84,7 @@ def change_stage(
     new_stage: str,
     *,
     when: datetime | None = None,
+    changed_by: str | None = None,
 ) -> rows.Deal:
     """Move a deal to ``new_stage``, applying every side effect and logging it."""
     if new_stage not in STAGES:
@@ -98,7 +100,7 @@ def change_stage(
 
     deal_id = deal.id
     assert deal_id is not None
-    store.add_stage_change(deal_id, old_stage, new_stage, at)
+    store.add_stage_change(deal_id, old_stage, new_stage, at, changed_by=changed_by)
 
     if new_stage in ("won", "lost"):
         deal.close_date = at.date()

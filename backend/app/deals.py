@@ -26,12 +26,13 @@ class _SessionStore:
         contact = get_row(self.session, models.contacts, contact_id)
         return rows.contact_from_row(contact) if contact else None
 
-    def add_stage_change(self, deal_id, from_stage, to_stage, when):
+    def add_stage_change(self, deal_id, from_stage, to_stage, when, changed_by=None):
         self.session.execute(
             models.stage_changes.insert().values(
                 deal_id=deal_id,
                 from_stage=from_stage,
                 to_stage=to_stage,
+                changed_by=changed_by,
                 changed_at=when,
             )
         )
@@ -58,6 +59,8 @@ def _enrich(session: Session, deal) -> dict:
         "probability": deal.probability,
         "close_date": deal.close_date,
         "position": deal.position,
+        "created_by": deal.created_by,
+        "updated_by": deal.updated_by,
         "created_at": deal.created_at,
         "updated_at": deal.updated_at,
         "expected_revenue": rules.expected_revenue(deal_row),
@@ -94,6 +97,7 @@ def _deal_dict(session: Session, deal) -> dict:
             "deal_id": s.deal_id,
             "from_stage": s.from_stage,
             "to_stage": s.to_stage,
+            "changed_by": s.changed_by,
             "changed_at": s.changed_at,
         }
         for s in session.execute(
@@ -134,7 +138,7 @@ def _make_customer(session: Session, contact_id: int, when: datetime) -> None:
         )
 
 
-def create_deal(session: Session, payload: dict) -> dict:
+def create_deal(session: Session, payload: dict, user: str | None = None) -> dict:
     stage = payload.get("stage", "new")
     probability = payload.get("probability")
     if probability is None:
@@ -153,6 +157,8 @@ def create_deal(session: Session, payload: dict) -> dict:
             probability=probability,
             close_date=close_date,
             position=payload.get("position", 0),
+            created_by=user,
+            updated_by=user,
             created_at=now,
             updated_at=now,
         )
@@ -167,10 +173,14 @@ def create_deal(session: Session, payload: dict) -> dict:
     return deal
 
 
-def _apply_change(session: Session, deal: rows.Deal, new_stage: str) -> None:
+def _apply_change(
+    session: Session, deal: rows.Deal, new_stage: str, changed_by: str | None = None
+) -> None:
     """Apply a stage change through the one shared rule, then write it back."""
     deal_row = rows.deal_from_row(deal)
-    rules.change_stage(_SessionStore(session), deal_row, new_stage, when=_now())
+    rules.change_stage(
+        _SessionStore(session), deal_row, new_stage, when=_now(), changed_by=changed_by
+    )
     deal_id = deal.id
     assert deal_id is not None
     session.execute(
@@ -181,6 +191,7 @@ def _apply_change(session: Session, deal: rows.Deal, new_stage: str) -> None:
             probability=deal_row.probability,
             close_date=deal_row.close_date,
             updated_at=deal_row.updated_at,
+            updated_by=changed_by,
         )
     )
     if new_stage == "won":
@@ -190,14 +201,16 @@ def _apply_change(session: Session, deal: rows.Deal, new_stage: str) -> None:
     session.flush()
 
 
-def update_deal(session: Session, deal_id: int, payload: dict) -> dict | None:
+def update_deal(
+    session: Session, deal_id: int, payload: dict, user: str | None = None
+) -> dict | None:
     deal = cast(rows.Deal, get_row(session, models.deals, deal_id))
     if deal is None:
         return None
 
     stage = payload.get("stage")
     if stage is not None and stage != deal.stage:
-        _apply_change(session, deal, stage)
+        _apply_change(session, deal, stage, changed_by=user)
         payload = {
             k: v for k, v in payload.items() if k not in ("stage", "probability", "close_date")
         }
@@ -222,7 +235,9 @@ def update_deal(session: Session, deal_id: int, payload: dict) -> dict | None:
     return get_deal(session, deal_id)
 
 
-def move_deal(session: Session, deal_id: int, stage: str, index: int) -> dict:
+def move_deal(
+    session: Session, deal_id: int, stage: str, index: int, user: str | None = None
+) -> dict:
     """Move a deal to ``stage`` at position ``index`` within that stage's cards."""
     deal = cast(rows.Deal, get_row(session, models.deals, deal_id))
     if deal is None:
@@ -252,7 +267,7 @@ def move_deal(session: Session, deal_id: int, stage: str, index: int) -> dict:
         )
 
     if stage != deal.stage:
-        _apply_change(session, deal, stage)
+        _apply_change(session, deal, stage, changed_by=user)
 
     session.flush()
     deal = get_deal(session, deal_id)

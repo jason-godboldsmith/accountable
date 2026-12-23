@@ -23,7 +23,7 @@ class MemoryStore:
     def get_contact(self, contact_id):
         return self.contacts.get(contact_id)
 
-    def add_stage_change(self, deal_id, from_stage, to_stage, when):
+    def add_stage_change(self, deal_id, from_stage, to_stage, when, changed_by=None):
         self.changes.append((deal_id, from_stage, to_stage, when))
 
 
