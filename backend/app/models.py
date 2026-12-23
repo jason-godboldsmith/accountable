@@ -27,6 +27,8 @@ organizations = Table(
     Column("website", String(300)),
     Column("industry", String(120)),
     Column("notes", Text),
+    Column("created_by", String(200)),
+    Column("updated_by", String(200)),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
 )
@@ -41,6 +43,8 @@ contacts = Table(
     Column("job_title", String(200)),
     Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL")),
     Column("status", String(20), nullable=False),
+    Column("created_by", String(200)),
+    Column("updated_by", String(200)),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
 )
@@ -57,6 +61,8 @@ deals = Table(
     Column("probability", Integer, nullable=False),
     Column("close_date", Date),
     Column("position", Integer, nullable=False),
+    Column("created_by", String(200)),
+    Column("updated_by", String(200)),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
 )
@@ -72,6 +78,8 @@ activities = Table(
     Column("follow_up_done", Boolean, nullable=False, default=False),
     Column("deal_id", Integer, ForeignKey("deals.id", ondelete="CASCADE"), nullable=False),
     Column("contact_id", Integer, ForeignKey("contacts.id", ondelete="SET NULL")),
+    Column("created_by", String(200)),
+    Column("updated_by", String(200)),
     Column("created_at", DateTime, nullable=False),
     Column("updated_at", DateTime, nullable=False),
 )
@@ -84,6 +92,7 @@ stage_changes = Table(
     Column("from_stage", String(20), nullable=False),
     Column("to_stage", String(20), nullable=False),
     Column("changed_at", DateTime, nullable=False),
+    Column("changed_by", String(200)),
 )
 
 for _table, columns in (

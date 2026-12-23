@@ -14,26 +14,30 @@ DEFAULT_DB_PATH = ROOT / "data" / "accountable.db"
 
 
 def database_url() -> str:
-    """Return the SQLite URL, honouring ACCOUNTABLE_DB for tests and seeding.
+    """Return the database URL, honouring DATABASE_URL and ACCOUNTABLE_DB."""
+    import os
 
-    ACCOUNTABLE_DB may be a filesystem path or a full SQLAlchemy URL.
-    """
+    env = os.environ.get("DATABASE_URL")
+    if env:
+        return env
     value = os.environ.get("ACCOUNTABLE_DB")
     if not value:
         return f"sqlite:///{DEFAULT_DB_PATH}"
-    if value.startswith("sqlite"):
+    if value.startswith("sqlite") or "://" in value:
         return value
     return f"sqlite:///{value}"
 
 
 def make_engine(url: str | None = None) -> Engine:
-    engine = create_engine(url or database_url(), future=True)
+    target_url = url or database_url()
+    engine = create_engine(target_url, future=True)
 
-    @event.listens_for(engine, "connect")
-    def _sqlite_foreign_keys(dbapi_connection, _record):
-        cursor = dbapi_connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
+    if target_url.startswith("sqlite"):
+        @event.listens_for(engine, "connect")
+        def _sqlite_foreign_keys(dbapi_connection, _record):
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.close()
 
     return engine
 
@@ -46,7 +50,9 @@ def create_schema(engine_: Engine | None = None) -> None:
     from . import models
 
     target = engine_ or engine
-    Path(str(target.url.database)).parent.mkdir(parents=True, exist_ok=True)
+    url = str(target.url)
+    if url.startswith("sqlite"):
+        Path(str(target.url.database)).parent.mkdir(parents=True, exist_ok=True)
     models.metadata.create_all(target)
 
 

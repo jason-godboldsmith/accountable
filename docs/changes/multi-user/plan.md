@@ -10,7 +10,7 @@
 
 ## Order of work
 
-### Phase 1: database
+### Phase 1: database (done)
 
 1. Add `created_by`/`updated_by` columns to organizations, contacts, deals, activities, stage_changes.
 2. Switch SQLAlchemy engine to Postgres via `DATABASE_URL`, keep SQLite for tests.
