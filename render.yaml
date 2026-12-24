@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: accountable
+    env: python
+    buildCommand: |
+      # Install Node for the frontend build
+      curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+      . ~/.nvm/nvm.sh
+      nvm install 20
+      nvm use 20
+
+      # Install frontend dependencies and build the static app
+      npm install
+      npm run build
+
+      # Install backend dependencies
+      cd backend && uv sync
+    startCommand: cd backend && uv run uvicorn app.main:app --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
