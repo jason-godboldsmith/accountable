@@ -1,21 +1,26 @@
 services:
   - type: web
     name: accountable
-    env: python
+    runtime: python
     buildCommand: |
+      set -euo pipefail
+
       # Install Node for the frontend build
-      curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-      . ~/.nvm/nvm.sh
+      curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+      export NVM_DIR="$HOME/.nvm"
+      # shellcheck source=/dev/null
+      [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
       nvm install 20
       nvm use 20
 
       # Install frontend dependencies and build the static app
-      npm install
+      npm ci
       npm run build
 
-      # Install backend dependencies
-      cd backend && uv sync
-    startCommand: cd backend && uv run uvicorn app.main:app --port $PORT
+      # Install uv if not already present, then sync backend dependencies
+      command -v uv >/dev/null 2>&1 || pip install --no-cache-dir uv
+      uv --directory backend sync --frozen --no-dev
+    startCommand: uv --directory backend run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: DATABASE_URL
         sync: false
