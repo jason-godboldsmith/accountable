@@ -2,6 +2,7 @@ services:
   - type: web
     name: accountable
     runtime: python
+    plan: free
     buildCommand: |
       set -euo pipefail
 
