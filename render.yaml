@@ -31,13 +31,10 @@ services:
 
       # Install uv into a dedicated path so Render's /home/render/envwrappers/uv shim doesn't block it
       mkdir -p "$HOME/.local/bin"
-      pip install --no-cache-dir --target="$HOME/.local/uv-pkg" uv
+      pip install --no-cache-dir --upgrade --target="$HOME/.local/uv-pkg" uv
       ln -sf "$HOME/.local/uv-pkg/bin/uv" "$HOME/.local/bin/uv"
       export PATH="$HOME/.local/bin:$PATH"
 
       unset VIRTUAL_ENV
       uv --directory backend sync --frozen --no-dev
-    startCommand: |
-      export PATH="$HOME/.local/bin:$PATH" 
-      unset VIRTUAL_ENV
-      uv --directory backend run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: cd backend && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port $PORT
