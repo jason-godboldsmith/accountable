@@ -18,10 +18,16 @@ services:
       npm ci
       npm run build
 
-      # Install uv if not already present, then sync backend dependencies
-      command -v uv >/dev/null 2>&1 || pip install --no-cache-dir uv
+      # Install uv into a dedicated path so Render's /home/render/envwrappers/uv shim doesn't block it
+      mkdir -p "$HOME/.local/bin"
+      pip install --no-cache-dir --target="$HOME/.local/uv-pkg" uv
+      ln -sf "$HOME/.local/uv-pkg/bin/uv" "$HOME/.local/bin/uv"
+      export PATH="$HOME/.local/bin:$PATH"
+
       uv --directory backend sync --frozen --no-dev
-    startCommand: export PATH="$HOME/.local/bin:$PATH" uv --directory backend run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: |
+      export PATH="$HOME/.local/bin:$PATH" 
+      uv --directory backend run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: DATABASE_URL
         sync: false
