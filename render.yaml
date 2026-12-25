@@ -3,6 +3,17 @@ services:
     name: accountable
     runtime: python
     plan: free
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: UV_PYTHON_DOWNLOADS
+        value: "automatic"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
     buildCommand: |
       set -euo pipefail
 
@@ -24,14 +35,9 @@ services:
       ln -sf "$HOME/.local/uv-pkg/bin/uv" "$HOME/.local/bin/uv"
       export PATH="$HOME/.local/bin:$PATH"
 
+      unset VIRTUAL_ENV
       uv --directory backend sync --frozen --no-dev
     startCommand: |
       export PATH="$HOME/.local/bin:$PATH" 
+      unset VIRTUAL_ENV
       uv --directory backend run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    envVars:
-      - key: DATABASE_URL
-        sync: false
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_PUBLISHABLE_KEY
-        sync: false
