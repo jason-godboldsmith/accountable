@@ -21,7 +21,7 @@ services:
       # Install uv if not already present, then sync backend dependencies
       command -v uv >/dev/null 2>&1 || pip install --no-cache-dir uv
       uv --directory backend sync --frozen --no-dev
-    startCommand: uv --directory backend run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: export PATH="$HOME/.local/bin:$PATH" uv --directory backend run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: DATABASE_URL
         sync: false
