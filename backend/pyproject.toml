@@ -8,6 +8,7 @@ dependencies = [
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.3.11",
 ]
 
 [dependency-groups]
